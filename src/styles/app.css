@@ -882,3 +882,20 @@ button.role-chip {
 .role-x:hover {
   color: var(--coral);
 }
+
+/* iPhone: faixa sólida atrás da barra de status (o iOS desfoca o que passa por baixo) */
+.shell::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top);
+  background: var(--bg);
+  z-index: 50;
+  pointer-events: none;
+}
+
+/* iPhone dá zoom em campo com letra menor que 16 px e desloca a tela */
+@media (pointer: coarse) {
+  input, textarea, select, .input { font-size: 16px !important; }
+}
+html, body { overflow-x: hidden; }
