@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Banda Base — Músicas (iPad)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.sc>*,.hs>*{flex-shrink:0}.sc,.hs{scrollbar-width:none}.sc::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+a{color:#8BE36E}a:hover{color:#B4F09A}
+button,input,textarea,select{font-family:inherit}
+/* ===== Motion v3 — Base App =====
+   Frequência decide: toque/nav = quase instantâneo · tela/cartão = sutil (Jakub) · ao vivo/jogo/celebração = expressivo (Jhey) */
+:root{--e-out:cubic-bezier(.22,1,.36,1);--e-in:cubic-bezier(.55,0,1,.45);--e-io:cubic-bezier(.65,0,.35,1);--e-sheet:cubic-bezier(.32,.72,0,1);--e-pop:cubic-bezier(.34,1.45,.64,1);--d1:120ms;--d2:200ms;--d3:320ms;--d4:460ms;--d5:720ms}
+@supports (animation-timing-function:linear(0,1)){:root{--e-pop:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1)}}
+/* entrada de tela: opacidade + 10px + blur, cascata de 40ms (máx. 280ms) */
+.st{animation:stIn var(--d4) var(--e-out) both}
+@keyframes stIn{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.sc>.st:nth-child(2),.hs>.st:nth-child(2){animation-delay:40ms}.sc>.st:nth-child(3),.hs>.st:nth-child(3){animation-delay:80ms}.sc>.st:nth-child(4),.hs>.st:nth-child(4){animation-delay:120ms}.sc>.st:nth-child(5),.hs>.st:nth-child(5){animation-delay:160ms}.sc>.st:nth-child(6),.hs>.st:nth-child(6){animation-delay:200ms}.sc>.st:nth-child(7),.hs>.st:nth-child(7){animation-delay:240ms}.sc>.st:nth-child(n+8),.hs>.st:nth-child(n+8){animation-delay:280ms}
+/* toque: resposta imediata, sem bounce */
+.pr{cursor:pointer;transition:transform var(--d1) var(--e-out),filter var(--d2) var(--e-out),background-color var(--d2) var(--e-out),color var(--d2) var(--e-out)}
+.pr:active{transform:scale(.97);transition-duration:60ms}
+@media (hover:hover){.pr:hover{filter:brightness(1.06)}}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8BE36E;outline-offset:2px}
+/* troca de ícone (curtir, confirmar) */
+.ic-in{animation:icIn 280ms var(--e-pop) both}@keyframes icIn{from{opacity:.4;transform:scale(.75);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* folha de baixo */
+.sheet{animation:sheetUp 520ms var(--e-sheet) both}@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+/* ponto AO VIVO: fixo, com 3 ondas e para */
+.live{position:relative;flex-shrink:0}.live::after{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;animation:ring 1.6s var(--e-out) 3 both}@keyframes ring{from{transform:scale(1);opacity:.6}to{transform:scale(2.8);opacity:0}}
+/* momentos de jogo/celebração (raros: podem brilhar) */
+.pop{animation:pop 560ms var(--e-pop) both}@keyframes pop{from{opacity:0;transform:scale(.85);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.medal{animation:medal 900ms var(--e-pop) both}@keyframes medal{from{opacity:0;transform:perspective(600px) rotateY(300deg) scale(.7)}to{opacity:1;transform:none}}
+.grow{transform-origin:bottom;animation:grow var(--d5) var(--e-pop) both}@keyframes grow{from{transform:scaleY(.04)}to{transform:none}}
+.slide{animation:slide 420ms var(--e-out) both}@keyframes slide{from{opacity:0;transform:translateX(-24px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.cf{position:absolute;top:-20px;width:11px;height:16px;animation:fall 3.2s linear 2 both}@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(760px) rotate(540deg)}}
+/* estados funcionais (carregando / lendo QR) */
+.scanline{animation:scan 2.4s var(--e-io) infinite alternate}@keyframes scan{from{transform:translateY(0)}to{transform:translateY(100%)}}
+.ping{animation:ping 1.6s var(--e-out) infinite}@keyframes ping{from{transform:scale(.4);opacity:.8}to{transform:scale(2.4);opacity:0}}
+.bar{transform-origin:left;animation:fill 1.8s var(--e-io) both}@keyframes fill{from{transform:scaleX(0)}to{transform:none}}
+.qr{animation:qrIn 420ms var(--e-out)}@keyframes qrIn{from{opacity:.2;transform:scale(.98);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* menos movimento: tudo vai direto ao estado final; enfeites somem */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.cf,.ping,.scanwrap,.live::after{display:none!important}}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; overflow: hidden; background: #0B0E14; color: #F5F0E6; font-family: Outfit, sans-serif; display: flex">
+<aside style="width: 88px; flex-shrink: 0; background: #10141C; border-right: 1px solid #1D2430; display: flex; flex-direction: column; align-items: center; padding: 18px 0; box-sizing: border-box; gap: 6px">
+<span style="width: 46px; height: 46px; border-radius: 15px; background: linear-gradient(135deg, #D8FA6A, #2FB36B); color: #0B0E14; display: flex; align-items: center; justify-content: center; margin-bottom: 14px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></span>
+<a href="BTInicio.dc.html" aria-label="Início" class="pr" style="width: 64px; height: 60px; border-radius: 18px; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 700; background: transparent; color: #9AA4B6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a><a href="BTEscalas.dc.html" aria-label="Escalas" class="pr" style="width: 64px; height: 60px; border-radius: 18px; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 700; background: transparent; color: #9AA4B6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18"/></svg>Escalas</a><a href="BTMusicas.dc.html" aria-current="page" aria-label="Músicas" class="pr" style="width: 64px; height: 60px; border-radius: 18px; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 700; background: #8BE36E; color: #0B0E14"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>Músicas</a><a href="BTEstudio.dc.html" aria-label="Estúdio" class="pr" style="width: 64px; height: 60px; border-radius: 18px; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 700; background: transparent; color: #9AA4B6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>Estúdio</a><a href="BTInicio.dc.html" aria-label="Conversa" class="pr" style="width: 64px; height: 60px; border-radius: 18px; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 700; background: transparent; color: #9AA4B6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Conversa</a><a href="BTAdmin.dc.html" aria-label="Administrar" class="pr" style="width: 64px; height: 60px; border-radius: 18px; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 700; background: transparent; color: #9AA4B6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM12 8v4M12 16h0"/></svg>Admin.</a>
+<span style="flex: 1"></span>
+<span style="width: 44px; height: 44px; border-radius: 15px; background: #8BE36E; color: #0B0E14; font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center">IR</span>
+</aside>
+<main class="sc" style="flex: 1; min-width: 0; overflow-y: auto; padding: 22px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<header class="st" style="display: flex; align-items: flex-end; gap: 14px">
+<div style="flex: 1; min-width: 0"><div style="font-size: 13px; font-weight: 800; letter-spacing: 1.5px; color: #8BE36E">48 NO REPERTÓRIO</div><h1 style="margin: 4px 0 0; font-size: 38px; font-weight: 900; letter-spacing: -1.4px; line-height: 1">Músicas</h1></div>
+<button type="button" class="pr" style="height: 46px; padding: 0 16px; border-radius: 23px; border: 1px solid #2A3344; background: #141922; color: #F5F0E6; font-weight: 700; font-size: 14px">Planilha</button><button type="button" class="pr" style="height: 46px; padding: 0 16px; border-radius: 23px; border: 1px solid #2A3344; background: #141922; color: #F5F0E6; font-weight: 700; font-size: 14px">Enviar pasta</button><a href="BTNovaMusica.dc.html" class="pr" style="height: 46px; padding: 0 18px; border-radius: 23px; border: 0; background: #8BE36E; color: #0B0E14; font-weight: 900; font-size: 15px; display: flex; align-items: center; text-decoration: none; white-space: nowrap">+ Nova música</a>
+<button type="button" class="pr" aria-label="Avisos, 2 novos" style="position: relative; width: 46px; height: 46px; border-radius: 15px; background: #141922; border: 1px solid #2A3344; color: #F5F0E6; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span style="position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: #FF7A59; color: #0B0E14; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center">2</span></button>
+</header>
+<div style="display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr); gap: 18px; align-items: start; min-height: 0">
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<label style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 16px; background: #141922; border: 1px solid #2A3344; color: #9AA4B6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Nome, artista ou tom" aria-label="Buscar música" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #F5F0E6; font-size: 15px; outline: none"></label>
+<div role="tablist" style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{filters}}" as="t" hint-placeholder-count="4">
+<button type="button" role="tab" aria-selected="{{t.on}}" class="pr" onClick="{{t.pick}}" style="height: 42px; padding: 0 18px; border-radius: 21px; border: 1px solid {{t.border}}; background: {{t.bg}}; color: {{t.fg}}; font-weight: 800; font-size: 14px; white-space: nowrap">{{t.label}}</button>
+</sc-for>
+</div>
+<sc-for list="{{songs}}" as="s" hint-placeholder-count="6">
+<button type="button" class="pr" onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 18px; border: 1px solid {{s.border}}; background: {{s.bg}}; color: #F5F0E6; text-align: left">
+<span style="width: 46px; height: 46px; border-radius: 14px; background: {{s.cover}}; color: #0B0E14; font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{s.tom}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.t}}</span><span style="font-size: 12px; color: #9AA4B6">{{s.meta}}</span></span>
+<span style="display: {{s.nextDisp}}; font-size: 10px; font-weight: 900; padding: 3px 7px; border-radius: 7px; background: #8BE36E; color: #0B0E14">SÁBADO</span>
+</button>
+</sc-for>
+</div>
+
+<div class="st" key="{{k}}" style="border-radius: 26px; background: #141922; border: 1px solid #2A3344; padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0">
+<div style="display: flex; gap: 18px; align-items: center">
+<span style="width: 120px; height: 120px; border-radius: 26px; background: {{sel.grad}}; color: #0B0E14; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 900; flex-shrink: 0">{{sel.tom}}</span>
+<div style="flex: 1; min-width: 0"><div style="font-size: 32px; font-weight: 900; letter-spacing: -1px; line-height: 1.05">{{sel.t}}</div><div style="font-size: 15px; color: #9AA4B6; margin-top: 4px">{{sel.artist}}</div>
+<div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap"><a href="BTEstudio.dc.html" class="pr" style="height: 46px; padding: 0 18px; border-radius: 16px; background: #8BE36E; color: #0B0E14; font-weight: 900; font-size: 15px; display: flex; align-items: center; gap: 8px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Ouvir com multitrack</a><a href="BTMultitrack.dc.html" class="pr" style="height: 46px; padding: 0 14px; border-radius: 16px; border: 1px solid #2A3344; background: transparent; color: #8BE36E; font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 8px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Carregar multitrack</a><button type="button" class="pr" style="height: 46px; padding: 0 14px; border-radius: 16px; border: 1px solid #2A3344; background: transparent; color: #F5F0E6; font-weight: 700; font-size: 14px">YouTube</button><button type="button" class="pr" style="height: 46px; padding: 0 14px; border-radius: 16px; border: 1px solid #2A3344; background: transparent; color: #F5F0E6; font-weight: 700; font-size: 14px">Cifra</button></div></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{sel.stats}}" as="t" hint-placeholder-count="4"><div style="border-radius: 18px; background: #10141C; border: 1px solid #1D2430; padding: 12px; text-align: center"><div style="font-size: 22px; font-weight: 900; color: {{t.c}}">{{t.v}}</div><div style="font-size: 12px; font-weight: 700; color: #9AA4B6">{{t.l}}</div></div></sc-for>
+</div>
+<div style="padding: 12px 14px; border-radius: 16px; background: #F5F0E6; color: #0B0E14"><b style="font-size: 11px; letter-spacing: 1px; color: #2E6B2C">RECADO PRA BANDA</b><div style="font-weight: 700; font-size: 14px; margin-top: 4px">{{sel.note}}</div></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{sel.parts}}" as="p" hint-placeholder-count="3"><div><span style="font-size: 10px; font-weight: 900; letter-spacing: .6px; padding: 3px 7px; border-radius: 7px; background: {{p.c}}; color: #0B0E14">{{p.tag}}</span><div style="margin-top: 8px; font-size: 15px; line-height: 1.5; white-space: pre-line; color: #C7CEDB">{{p.text}}</div></div></sc-for>
+</div>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { f: 'all', sel: 0, k: 0 }; }
+  renderVals() {
+    const s = this.state;
+    const mkTabs = (ids, cur, set) => ids.map(([id, label]) => { const on = id === cur; return { label, on: on ? 'true' : 'false', bg: on ? '#F5F0E6' : '#141922', fg: on ? '#0B0E14' : '#C7CEDB', border: on ? '#F5F0E6' : '#2A3344', pick: () => set(id) }; });
+    const S = [['Firmes na Base', 'G', 'Base Jovem', '#8BE36E', 1, 6, ['G', 'A', '76', '4/4'], 'Na ponte, só violão e voz. A banda volta forte no último refrão.', [['VERSO 1', '#4FD1C5', 'Quando o sábado amanhece\na gente volta pra casa\ncada história, cada prece\ncabe aqui na mesma sala'], ['REFRÃO', '#8BE36E', 'Firmes na Base, firmes na Palavra\num só caminho, uma só esperança'], ['PONTE', '#B69CFF', 'Abre o livro, ergue a voz\no que Ele fez, faz em nós']]],
+      ['[Louvor de abertura]', 'D', '[Artista]', '#4FD1C5', 1, 9, ['D', 'D', '120', '4/4'], 'Entrada com bateria e baixo juntos.', [['VERSO', '#4FD1C5', '[LETRA]'], ['REFRÃO', '#8BE36E', '[REFRÃO]']]],
+      ['[Louvor da lição]', 'A', '[Artista]', '#B69CFF', 1, 2, ['A', 'B', '92', '6/8'], 'Tom baixado pra Ana.', [['VERSO', '#4FD1C5', '[LETRA]'], ['REFRÃO', '#8BE36E', '[REFRÃO]']]],
+      ['[Louvor de oração]', 'E', '[Artista]', '#FF7A59', 1, 11, ['E', 'E', '68', '4/4'], 'Bem suave, só teclado no começo.', [['VERSO', '#4FD1C5', '[LETRA]'], ['REFRÃO', '#8BE36E', '[REFRÃO]']]],
+      ['[Hino do hinário]', 'F', 'Hinário', '#F5F0E6', 0, 1, ['F', 'F', '80', '3/4'], 'Todo mundo canta junto.', [['ESTROFE', '#4FD1C5', '[ESTROFE]'], ['CORO', '#8BE36E', '[CORO]']]],
+      ['[Louvor de encerramento]', 'C', '[Artista]', '#C7CEDB', 0, 3, ['C', 'D', '128', '4/4'], 'Final com repetição do refrão.', [['VERSO', '#4FD1C5', '[LETRA]'], ['REFRÃO', '#8BE36E', '[REFRÃO]']]]];
+    const f = s.f;
+    const songs = S.map((x, i) => ({ x, i })).filter(({ x }) => f === 'all' || (f === 'next' && x[4]) || (f === 'top' && x[5] >= 6)).map(({ x, i }) => { const on = i === s.sel; return { t: x[0], tom: x[1], cover: x[3], meta: x[2] + ' · ' + x[6][2] + ' BPM · tocada ' + x[5] + '×', nextDisp: x[4] ? 'inline-block' : 'none', on: on ? 'true' : 'false', bg: on ? '#1D2430' : '#141922', border: on ? '#8BE36E' : '#2A3344', pick: () => this.setState({ sel: i, k: s.k + 1 }) }; });
+    const x = S[s.sel];
+    const sel = { t: x[0], tom: x[1], artist: x[2] + ' · tocada ' + x[5] + ' vezes', grad: 'linear-gradient(135deg, ' + x[3] + ', #FF7A59)', note: x[7], stats: [[x[6][0], 'Tom da banda', '#8BE36E'], [x[6][1], 'Original', '#C7CEDB'], [x[6][2], 'BPM', '#4FD1C5'], [x[6][3], 'Compasso', '#B69CFF']].map(([v, l, c]) => ({ v, l, c })), parts: x[8].map(([tag, c, text]) => ({ tag, c, text })) };
+    return { songs, sel, k: 'k' + s.k, filters: mkTabs([['all', 'Todas'], ['next', 'Das próximas escalas'], ['top', 'Mais tocadas']], f, (id) => this.setState({ f: id })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+/* Banda Base — tokens (estilo "Noite verde")
+   Mesmo DNA da Base Jovem (fonte Outfit, cantos grandes, fundo escuro), identidade própria. */
+:root {
+  /* fundo e superfícies */
+  --bg: #0B0E14;
+  --sidebar: #10141C;
+  --surface: #141922;
+  --surface-2: #1D2430;
+  --border: #2A3344;
+
+  /* texto */
+  --text: #F5F0E6;
+  --text-soft: #C7CEDB;
+  --text-muted: #9AA4B6;
+  --text-off: #5B6275;
+
+  /* marca: verde da "Noite verde" */
+  --accent: #8BE36E;            /* botões, abas, menu ativo, destaques */
+  --accent-hover: #B4F09A;
+  --accent-ink: #0B0E14;        /* texto sobre o verde */
+  --accent-deep: #2E6B2C;       /* texto verde sobre fundo claro (mural) */
+  --gradient: linear-gradient(135deg, #D8FA6A, #2FB36B); /* logo, cartões grandes, ícone */
+  --dot: #FFB547;               /* o ponto de "BANDA BASE." e do ícone */
+
+  /* apoio (estados e instrumentos) */
+  --teal: #4FD1C5;   /* confirmado, "só fone", ensaiado */
+  --coral: #FF7A59;  /* não pode, alerta, gravar */
+  --lilac: #B69CFF;
+  --amber: #FFB547;
+  --sky: #7FB3FF;
+  --cream: #F5F0E6;  /* cartão do mural */
+
+  /* família Base Jovem (só no atalho "App da Base Jovem") */
+  --base-lime: #C6F432;
+  --base-bg: #07110B;
+  --base-border: #24402F;
+
+  /* forma */
+  --r-card: 22px;
+  --r-btn: 16px;
+  --r-chip: 13px;
+  --touch: 44px;
+  --font: "Outfit", system-ui, sans-serif;
+
+  /* movimento (motion v3 da Base) */
+  --e-out: cubic-bezier(.22,1,.36,1);
+  --e-sheet: cubic-bezier(.32,.72,0,1);
+  --e-pop: cubic-bezier(.34,1.45,.64,1);
+  --d1: 120ms; --d2: 200ms; --d3: 320ms; --d4: 460ms; --d5: 720ms;
+}
+
+/* cores dos instrumentos (faixas, estrutura) */
+:root {
+  --inst-click: #9AA4B6; --inst-guia: #9AA4B6; --inst-bateria: #FF7A59; --inst-percussao: #FFB199;
+  --inst-baixo: #B69CFF; --inst-violao: #8BE36E; --inst-guitarra: #FFB547; --inst-teclado: #4FD1C5;
+  --inst-pad: #7FB3FF; --inst-vozes: #F5F0E6; --inst-outro: #C7CEDB;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

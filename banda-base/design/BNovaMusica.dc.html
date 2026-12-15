@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Banda Base — Nova música</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.sc>*,.hs>*{flex-shrink:0}.sc,.hs{scrollbar-width:none}.sc::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+a{color:#8BE36E}a:hover{color:#B4F09A}
+button,input,textarea,select{font-family:inherit}
+/* ===== Motion v3 — Base App =====
+   Frequência decide: toque/nav = quase instantâneo · tela/cartão = sutil (Jakub) · ao vivo/jogo/celebração = expressivo (Jhey) */
+:root{--e-out:cubic-bezier(.22,1,.36,1);--e-in:cubic-bezier(.55,0,1,.45);--e-io:cubic-bezier(.65,0,.35,1);--e-sheet:cubic-bezier(.32,.72,0,1);--e-pop:cubic-bezier(.34,1.45,.64,1);--d1:120ms;--d2:200ms;--d3:320ms;--d4:460ms;--d5:720ms}
+@supports (animation-timing-function:linear(0,1)){:root{--e-pop:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1)}}
+/* entrada de tela: opacidade + 10px + blur, cascata de 40ms (máx. 280ms) */
+.st{animation:stIn var(--d4) var(--e-out) both}
+@keyframes stIn{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.sc>.st:nth-child(2),.hs>.st:nth-child(2){animation-delay:40ms}.sc>.st:nth-child(3),.hs>.st:nth-child(3){animation-delay:80ms}.sc>.st:nth-child(4),.hs>.st:nth-child(4){animation-delay:120ms}.sc>.st:nth-child(5),.hs>.st:nth-child(5){animation-delay:160ms}.sc>.st:nth-child(6),.hs>.st:nth-child(6){animation-delay:200ms}.sc>.st:nth-child(7),.hs>.st:nth-child(7){animation-delay:240ms}.sc>.st:nth-child(n+8),.hs>.st:nth-child(n+8){animation-delay:280ms}
+/* toque: resposta imediata, sem bounce */
+.pr{cursor:pointer;transition:transform var(--d1) var(--e-out),filter var(--d2) var(--e-out),background-color var(--d2) var(--e-out),color var(--d2) var(--e-out)}
+.pr:active{transform:scale(.97);transition-duration:60ms}
+@media (hover:hover){.pr:hover{filter:brightness(1.06)}}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8BE36E;outline-offset:2px}
+/* troca de ícone (curtir, confirmar) */
+.ic-in{animation:icIn 280ms var(--e-pop) both}@keyframes icIn{from{opacity:.4;transform:scale(.75);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* folha de baixo */
+.sheet{animation:sheetUp 520ms var(--e-sheet) both}@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+/* ponto AO VIVO: fixo, com 3 ondas e para */
+.live{position:relative;flex-shrink:0}.live::after{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;animation:ring 1.6s var(--e-out) 3 both}@keyframes ring{from{transform:scale(1);opacity:.6}to{transform:scale(2.8);opacity:0}}
+/* momentos de jogo/celebração (raros: podem brilhar) */
+.pop{animation:pop 560ms var(--e-pop) both}@keyframes pop{from{opacity:0;transform:scale(.85);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.medal{animation:medal 900ms var(--e-pop) both}@keyframes medal{from{opacity:0;transform:perspective(600px) rotateY(300deg) scale(.7)}to{opacity:1;transform:none}}
+.grow{transform-origin:bottom;animation:grow var(--d5) var(--e-pop) both}@keyframes grow{from{transform:scaleY(.04)}to{transform:none}}
+.slide{animation:slide 420ms var(--e-out) both}@keyframes slide{from{opacity:0;transform:translateX(-24px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.cf{position:absolute;top:-20px;width:11px;height:16px;animation:fall 3.2s linear 2 both}@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(760px) rotate(540deg)}}
+/* estados funcionais (carregando / lendo QR) */
+.scanline{animation:scan 2.4s var(--e-io) infinite alternate}@keyframes scan{from{transform:translateY(0)}to{transform:translateY(100%)}}
+.ping{animation:ping 1.6s var(--e-out) infinite}@keyframes ping{from{transform:scale(.4);opacity:.8}to{transform:scale(2.4);opacity:0}}
+.bar{transform-origin:left;animation:fill 1.8s var(--e-io) both}@keyframes fill{from{transform:scaleX(0)}to{transform:none}}
+.qr{animation:qrIn 420ms var(--e-out)}@keyframes qrIn{from{opacity:.2;transform:scale(.98);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* menos movimento: tudo vai direto ao estado final; enfeites somem */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.cf,.ping,.scanwrap,.live::after{display:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #0B0E14; color: #F5F0E6; font-family: Outfit, sans-serif">
+<div class="sc" style="position: absolute; inset: 0; overflow-y: auto; padding: 20px 16px 110px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<header class="st" style="display: flex; align-items: center; gap: 12px">
+<a href="BRepertorio.dc.html" class="pr" aria-label="Voltar às músicas" style="width: 46px; height: 46px; border-radius: 16px; background: #141922; border: 1px solid #2A3344; color: #F5F0E6; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a>
+<div style="flex: 1; min-width: 0"><div style="font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: #8BE36E">REPERTÓRIO</div><h1 style="margin: 2px 0 0; font-size: 24px; font-weight: 900; letter-spacing: -1px; line-height: 1.05">Nova música</h1></div>
+
+</header><section class="st" style="border-radius: 22px; background: #141922; border: 1px solid #2A3344; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">Sobre a música</h2>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #9AA4B6">NOME *</span><input type="text" placeholder="Ex.: Firmes na Base" onInput="{{onName}}" style="height: 50px; padding: 0 14px; border-radius: 16px; border: 1px solid #2A3344; background: #10141C; color: #F5F0E6; font-size: 15px; font-family: inherit; outline: none; width: 100%; box-sizing: border-box; border-color: {{nameBorder}}"></label>
+<sc-if value="{{nameErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12px; font-weight: 700; color: #FF7A59; margin-top: -6px">Dá um nome pra música antes de salvar.</span></sc-if>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #9AA4B6">ARTISTA OU VERSÃO</span><input type="text" placeholder="Ex.: versão da Base, ministério X" onInput="{{onArtist}}" style="height: 50px; padding: 0 14px; border-radius: 16px; border: 1px solid #2A3344; background: #10141C; color: #F5F0E6; font-size: 15px; font-family: inherit; outline: none; width: 100%; box-sizing: border-box"></label>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #9AA4B6">QUEM PUXA A VOZ</span><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{singers}}" as="o" hint-placeholder-count="6"><button type="button" class="pr" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 40px; min-width: 40px; padding: 0 12px; border-radius: 13px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; font-weight: 800; font-size: 14px; white-space: nowrap">{{o.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #9AA4B6">MOMENTO DO CULTO</span><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{moments}}" as="o" hint-placeholder-count="6"><button type="button" class="pr" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 40px; min-width: 40px; padding: 0 12px; border-radius: 13px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; font-weight: 800; font-size: 14px; white-space: nowrap">{{o.label}}</button></sc-for></div></div>
+</section><section class="st" style="border-radius: 22px; background: #141922; border: 1px solid #2A3344; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">Tom, andamento e compasso</h2>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #9AA4B6">TOM DA BANDA</span>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px"><sc-for list="{{keys}}" as="o" hint-placeholder-count="6"><button type="button" class="pr" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 44px; min-width: 44px; padding: 0 12px; border-radius: 13px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; font-weight: 800; font-size: 14px; white-space: nowrap; padding: 0">{{o.label}}</button></sc-for></div>
+<button type="button" role="switch" class="pr" onClick="{{toggleMinor}}" aria-checked="{{minorOn}}" style="align-self: flex-start; height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid {{minorBorder}}; background: #10141C; color: {{minorFg}}; font-weight: 800; font-size: 13px">{{minorLabel}}</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #9AA4B6">ANDAMENTO (BPM)</span>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" class="pr" onClick="{{bpmDown}}" aria-label="Diminuir BPM" style="width: 50px; height: 50px; border-radius: 16px; border: 1px solid #2A3344; background: #10141C; color: #F5F0E6; font-size: 24px; font-weight: 800">−</button>
+<output aria-live="polite" style="flex: 1; height: 50px; border-radius: 16px; background: #10141C; border: 1px solid #2A3344; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900">{{bpmLabel}}</output>
+<button type="button" class="pr" onClick="{{bpmUp}}" aria-label="Aumentar BPM" style="width: 50px; height: 50px; border-radius: 16px; border: 1px solid #2A3344; background: #10141C; color: #F5F0E6; font-size: 24px; font-weight: 800">+</button>
+<button type="button" class="pr" onClick="{{tap}}" style="height: 50px; padding: 0 14px; border-radius: 16px; border: 1px solid #8BE36E; background: {{tapBg}}; color: {{tapFg}}; font-weight: 900; font-size: 14px; white-space: nowrap">{{tapLabel}}</button>
+</div>
+<span style="font-size: 12px; color: #9AA4B6">Toque em “Bater” no ritmo da música que o app acha o BPM.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #9AA4B6">COMPASSO</span><div style="display: flex; gap: 6px"><sc-for list="{{meters}}" as="o" hint-placeholder-count="6"><button type="button" class="pr" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 40px; min-width: 40px; padding: 0 12px; border-radius: 13px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; font-weight: 800; font-size: 14px; white-space: nowrap">{{o.label}}</button></sc-for></div></div>
+</section><section class="st" style="border-radius: 22px; background: #141922; border: 1px solid #2A3344; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 800">Estrutura</h2><span style="font-size: 12px; color: #9AA4B6">Toque numa parte pra tirar</span></div>
+<ol aria-label="Ordem das partes" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px"><sc-for list="{{parts}}" as="p" hint-placeholder-count="6"><li><button type="button" class="pr" onClick="{{p.remove}}" aria-label="{{p.aria}}" style="height: 40px; padding: 0 12px; border-radius: 13px; border: 0; background: {{p.bg}}; color: #0B0E14; font-weight: 900; font-size: 13px; display: flex; align-items: center; gap: 6px; white-space: nowrap">{{p.label}}<span aria-hidden="true" style="opacity: .55">×</span></button></li></sc-for></ol>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{palette}}" as="p" hint-placeholder-count="7"><button type="button" class="pr" onClick="{{p.add}}" style="height: 36px; padding: 0 10px; border-radius: 12px; border: 1px dashed {{p.c}}; background: transparent; color: {{p.c}}; font-weight: 800; font-size: 12px; white-space: nowrap">{{p.label}}</button></sc-for></div>
+</section><section class="st" style="border-radius: 22px; background: #141922; border: 1px solid #2A3344; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">Materiais</h2>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #9AA4B6">LINK DO YOUTUBE (REFERÊNCIA)</span><span style="position: relative; display: block"><span style="position: absolute; left: 14px; top: 15px; color: #FF7A59; display: flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 8.6a3 3 0 0 0-2-2C18.2 6 12 6 12 6s-6.2 0-8 .6a3 3 0 0 0-2 2A31 31 0 0 0 1.5 12a31 31 0 0 0 .5 3.4 3 3 0 0 0 2 2c1.8.6 8 .6 8 .6s6.2 0 8-.6a3 3 0 0 0 2-2 31 31 0 0 0 .5-3.4 31 31 0 0 0-.5-3.4zM10 15V9l5 3z"/></svg></span><input type="url" placeholder="youtube.com/…" style="height: 50px; padding: 0 14px; border-radius: 16px; border: 1px solid #2A3344; background: #10141C; color: #F5F0E6; font-size: 15px; font-family: inherit; outline: none; width: 100%; box-sizing: border-box; padding-left: 44px"></span></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #9AA4B6">LETRA</span><textarea rows="5" placeholder="Cole a letra aqui. Deixe uma linha em branco entre as partes." style="padding: 12px 14px; border-radius: 16px; border: 1px solid #2A3344; background: #10141C; color: #F5F0E6; font-size: 14px; font-family: inherit; line-height: 1.5; resize: vertical; outline: none"></textarea></label>
+<button type="button" role="switch" class="pr" onClick="{{toggleLyrics}}" aria-checked="{{lyrOn}}" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 15px; border: 1px solid #2A3344; background: #10141C; color: #F5F0E6; text-align: left; font-family: inherit"><span style="width: 44px; height: 26px; border-radius: 13px; background: {{lyrBg}}; padding: 3px; box-sizing: border-box; display: flex; justify-content: {{lyrJust}}; flex-shrink: 0"><span style="width: 20px; height: 20px; border-radius: 10px; background: #F5F0E6"></span></span><span style="display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 14px">Mandar a letra pro Base Lyrics</span><span style="font-size: 12px; color: #9AA4B6">Já fica pronta pra projetar no sábado</span></span></button>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #9AA4B6">CIFRA</span><input type="url" placeholder="Link da cifra ou PDF" style="height: 50px; padding: 0 14px; border-radius: 16px; border: 1px solid #2A3344; background: #10141C; color: #F5F0E6; font-size: 15px; font-family: inherit; outline: none; width: 100%; box-sizing: border-box"></label>
+</section><section class="st" style="border-radius: 22px; background: #10141C; border: 1px dashed #8BE36E; padding: 16px; display: flex; align-items: center; gap: 12px">
+<span style="width: 48px; height: 48px; border-radius: 16px; background: linear-gradient(135deg, #D8FA6A, #2FB36B); color: #0B0E14; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 800; font-size: 15px">Multitrack</span><span style="font-size: 12px; color: #9AA4B6">Depois de salvar, carregue o .zip e o app separa as faixas.</span></span>
+</section>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 22px; background: linear-gradient(transparent, #0B0E14 30%); z-index: 20"><button type="button" class="pr" onClick="{{save}}" aria-disabled="{{saveDis}}" style="width: 100%; height: 58px; border-radius: 20px; border: 0; background: {{saveBg}}; color: {{saveFg}}; font-weight: 900; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Salvar música</button></div><sc-if value="{{saved}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Música salva" style="position: absolute; inset: 0; z-index: 40; background: rgba(11,14,20,.82); display: flex; align-items: flex-end; justify-content: center; padding: 0">
+<div class="pop" style="width: 100%; box-sizing: border-box; border-radius: 28px 28px 0 0; background: #141922; border: 1px solid #2A3344; padding: 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<span style="width: 68px; height: 68px; border-radius: 23px; background: linear-gradient(135deg, #D8FA6A, #2FB36B); color: #0B0E14; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 900">{{savedTitle}}</h2>
+<p style="margin: 0; font-size: 14px; color: #C7CEDB">{{savedText}}</p>
+<a href="BMultitrack.dc.html" class="pr" style="width: 100%; height: 56px; border-radius: 18px; background: #8BE36E; color: #0B0E14; font-weight: 900; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Carregar multitrack (.zip)</a>
+<div style="display: flex; gap: 8px; width: 100%">
+<a href="BMusica.dc.html" class="pr" style="flex: 1; height: 50px; border-radius: 16px; border: 1px solid #2A3344; background: #10141C; color: #F5F0E6; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; text-decoration: none">Ver a ficha</a>
+<button type="button" class="pr" onClick="{{another}}" style="flex: 1; height: 50px; border-radius: 16px; border: 1px solid #2A3344; background: #10141C; color: #F5F0E6; font-weight: 800; font-size: 14px">Outra música</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { name: '', artist: '', key: 7, minor: false, bpm: 72, meter: 0, singers: { 0: true }, moments: { 1: true }, parts: [0, 1, 3, 1, 3, 4, 3, 6], lyr: true, saved: false, err: false, taps: [] }; }
+  renderVals() {
+    const s = this.state;
+    const KEYS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+    const PALETTE = [['Intro', '#9AA4B6'], ['Verso', '#4FD1C5'], ['Pré-refrão', '#B69CFF'], ['Refrão', '#8BE36E'], ['Ponte', '#FF7A59'], ['Instrumental', '#FFB547'], ['Final', '#C7CEDB']];
+    const SING = ['Ana Clara', 'Pedro', 'Ju', 'Iago'];
+    const MOM = ['Abertura', 'Louvor', 'Oração', 'Lição', 'Final'];
+    const METERS = ['4/4', '3/4', '6/8', '2/4'];
+    const chip = (label, on, pick) => ({ label, on: on ? 'true' : 'false', bg: on ? '#8BE36E' : '#10141C', fg: on ? '#0B0E14' : '#C7CEDB', border: on ? '#8BE36E' : '#2A3344', pick });
+    const keyLabel = KEYS[s.key] + (s.minor ? 'm' : '');
+    const keys = KEYS.map((k, i) => chip(k + (s.minor ? 'm' : ''), i === s.key, () => this.setState({ key: i })));
+    const singers = SING.map((n, i) => chip(n, !!s.singers[i], () => this.setState({ singers: Object.assign({}, s.singers, { [i]: !s.singers[i] }) })));
+    const moments = MOM.map((n, i) => chip(n, !!s.moments[i], () => this.setState({ moments: Object.assign({}, s.moments, { [i]: !s.moments[i] }) })));
+    const meters = METERS.map((m, i) => chip(m, i === s.meter, () => this.setState({ meter: i })));
+    const count = {};
+    const parts = s.parts.map((pi, idx) => { count[pi] = (count[pi] || 0) + 1; const multi = s.parts.filter(x => x === pi).length > 1 && (pi === 1); const label = PALETTE[pi][0] + (multi ? ' ' + count[pi] : ''); return { label, bg: PALETTE[pi][1], w: pi === 0 || pi === 6 ? 1 : 2, aria: 'Tirar ' + label, remove: () => this.setState({ parts: s.parts.filter((_, j) => j !== idx) }) }; });
+    const palette = PALETTE.map(([label, c], i) => ({ label: '+ ' + label, c, add: () => this.setState({ parts: s.parts.concat([i]) }) }));
+    const named = s.name.trim().length > 0;
+    const sing = SING.filter((_, i) => s.singers[i]);
+    const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    return {
+      onName: (e) => this.setState({ name: e.target.value, err: false }), onArtist: (e) => this.setState({ artist: e.target.value }),
+      nameBorder: s.err ? '#FF7A59' : '#2A3344', nameErr: s.err,
+      singers, moments, keys, meters, parts, palette,
+      toggleMinor: () => this.setState({ minor: !s.minor }), minorOn: s.minor ? 'true' : 'false', minorLabel: s.minor ? 'Tom menor ✓' : 'Tom menor', minorBorder: s.minor ? '#8BE36E' : '#2A3344', minorFg: s.minor ? '#8BE36E' : '#C7CEDB',
+      bpmLabel: s.bpm + ' BPM', bpmDown: () => this.setState({ bpm: Math.max(40, s.bpm - 1) }), bpmUp: () => this.setState({ bpm: Math.min(220, s.bpm + 1) }),
+      tap: () => { const t = now(); const taps = s.taps.filter(x => t - x < 2500).concat([t]).slice(-6); let bpm = s.bpm; if (taps.length > 1) { const avg = (taps[taps.length - 1] - taps[0]) / (taps.length - 1); bpm = Math.max(40, Math.min(220, Math.round(60000 / avg))); } this.setState({ taps, bpm }); },
+      tapLabel: s.taps.length > 1 ? 'Bater (' + s.taps.length + ')' : 'Bater', tapBg: s.taps.length > 1 ? '#8BE36E' : '#10141C', tapFg: s.taps.length > 1 ? '#0B0E14' : '#8BE36E',
+      toggleLyrics: () => this.setState({ lyr: !s.lyr }), lyrOn: s.lyr ? 'true' : 'false', lyrBg: s.lyr ? '#8BE36E' : '#2A3344', lyrJust: s.lyr ? 'flex-end' : 'flex-start',
+      saveBg: named ? '#8BE36E' : '#1D2430', saveFg: named ? '#0B0E14' : '#5B6275', saveDis: named ? 'false' : 'true',
+      save: () => { if (!named) { this.setState({ err: true }); return; } this.setState({ saved: true }); },
+      saved: s.saved, savedTitle: (s.name.trim() || 'Música') + ' tá no repertório',
+      savedText: 'Tom ' + keyLabel + ' · ' + s.bpm + ' BPM · ' + METERS[s.meter] + (s.lyr ? ' · letra já no Base Lyrics' : ''),
+      another: () => this.setState({ saved: false, name: '', artist: '', parts: [0, 1, 3, 1, 3, 4, 3, 6], taps: [] }),
+      keyLabel, titleLabel: named ? s.name : 'Nome da música', titleFg: named ? '#F5F0E6' : '#5B6275', artistLabel: s.artist.trim() || 'Artista ou versão',
+      stats: [{ v: s.bpm, l: 'BPM', c: '#4FD1C5' }, { v: METERS[s.meter], l: 'Compasso', c: '#B69CFF' }, { v: s.parts.length, l: 'Partes', c: '#8BE36E' }],
+      partsText: parts.map(p => p.label).join(' → ') || 'Sem partes ainda',
+      singerText: sing.length ? 'Voz: ' + sing.join(', ') : 'Ninguém escolhido pra voz'
+    };
+  }
+}
+</script>
+</body>
+</html>

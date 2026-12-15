@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Banda Base — Escalas (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.sc>*,.hs>*{flex-shrink:0}.sc,.hs{scrollbar-width:none}.sc::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+a{color:#8BE36E}a:hover{color:#B4F09A}
+button,input,textarea,select{font-family:inherit}
+/* ===== Motion v3 — Base App =====
+   Frequência decide: toque/nav = quase instantâneo · tela/cartão = sutil (Jakub) · ao vivo/jogo/celebração = expressivo (Jhey) */
+:root{--e-out:cubic-bezier(.22,1,.36,1);--e-in:cubic-bezier(.55,0,1,.45);--e-io:cubic-bezier(.65,0,.35,1);--e-sheet:cubic-bezier(.32,.72,0,1);--e-pop:cubic-bezier(.34,1.45,.64,1);--d1:120ms;--d2:200ms;--d3:320ms;--d4:460ms;--d5:720ms}
+@supports (animation-timing-function:linear(0,1)){:root{--e-pop:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1)}}
+/* entrada de tela: opacidade + 10px + blur, cascata de 40ms (máx. 280ms) */
+.st{animation:stIn var(--d4) var(--e-out) both}
+@keyframes stIn{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.sc>.st:nth-child(2),.hs>.st:nth-child(2){animation-delay:40ms}.sc>.st:nth-child(3),.hs>.st:nth-child(3){animation-delay:80ms}.sc>.st:nth-child(4),.hs>.st:nth-child(4){animation-delay:120ms}.sc>.st:nth-child(5),.hs>.st:nth-child(5){animation-delay:160ms}.sc>.st:nth-child(6),.hs>.st:nth-child(6){animation-delay:200ms}.sc>.st:nth-child(7),.hs>.st:nth-child(7){animation-delay:240ms}.sc>.st:nth-child(n+8),.hs>.st:nth-child(n+8){animation-delay:280ms}
+/* toque: resposta imediata, sem bounce */
+.pr{cursor:pointer;transition:transform var(--d1) var(--e-out),filter var(--d2) var(--e-out),background-color var(--d2) var(--e-out),color var(--d2) var(--e-out)}
+.pr:active{transform:scale(.97);transition-duration:60ms}
+@media (hover:hover){.pr:hover{filter:brightness(1.06)}}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8BE36E;outline-offset:2px}
+/* troca de ícone (curtir, confirmar) */
+.ic-in{animation:icIn 280ms var(--e-pop) both}@keyframes icIn{from{opacity:.4;transform:scale(.75);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* folha de baixo */
+.sheet{animation:sheetUp 520ms var(--e-sheet) both}@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+/* ponto AO VIVO: fixo, com 3 ondas e para */
+.live{position:relative;flex-shrink:0}.live::after{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;animation:ring 1.6s var(--e-out) 3 both}@keyframes ring{from{transform:scale(1);opacity:.6}to{transform:scale(2.8);opacity:0}}
+/* momentos de jogo/celebração (raros: podem brilhar) */
+.pop{animation:pop 560ms var(--e-pop) both}@keyframes pop{from{opacity:0;transform:scale(.85);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.medal{animation:medal 900ms var(--e-pop) both}@keyframes medal{from{opacity:0;transform:perspective(600px) rotateY(300deg) scale(.7)}to{opacity:1;transform:none}}
+.grow{transform-origin:bottom;animation:grow var(--d5) var(--e-pop) both}@keyframes grow{from{transform:scaleY(.04)}to{transform:none}}
+.slide{animation:slide 420ms var(--e-out) both}@keyframes slide{from{opacity:0;transform:translateX(-24px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.cf{position:absolute;top:-20px;width:11px;height:16px;animation:fall 3.2s linear 2 both}@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(760px) rotate(540deg)}}
+/* estados funcionais (carregando / lendo QR) */
+.scanline{animation:scan 2.4s var(--e-io) infinite alternate}@keyframes scan{from{transform:translateY(0)}to{transform:translateY(100%)}}
+.ping{animation:ping 1.6s var(--e-out) infinite}@keyframes ping{from{transform:scale(.4);opacity:.8}to{transform:scale(2.4);opacity:0}}
+.bar{transform-origin:left;animation:fill 1.8s var(--e-io) both}@keyframes fill{from{transform:scaleX(0)}to{transform:none}}
+.qr{animation:qrIn 420ms var(--e-out)}@keyframes qrIn{from{opacity:.2;transform:scale(.98);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* menos movimento: tudo vai direto ao estado final; enfeites somem */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.cf,.ping,.scanwrap,.live::after{display:none!important}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; overflow: hidden; background: #0B0E14; color: #F5F0E6; font-family: Outfit, sans-serif; display: flex">
+<aside style="width: 248px; flex-shrink: 0; background: #10141C; border-right: 1px solid #1D2430; display: flex; flex-direction: column; padding: 20px 14px; box-sizing: border-box; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 6px 18px"><span style="width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, #D8FA6A, #2FB36B); color: #0B0E14; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></span><span style="display: flex; flex-direction: column; line-height: 1"><span style="font-size: 17px; font-weight: 900; letter-spacing: -.4px">BANDA BASE<span style="color: #FFB547">.</span></span><span style="font-size: 11px; color: #9AA4B6; font-weight: 600; margin-top: 3px">da família Base Jovem</span></span></div>
+<a href="BWInicio.dc.html" class="pr" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 15px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a><a href="BWEscalas.dc.html" aria-current="page" class="pr" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 15px; text-decoration: none; font-size: 15px; font-weight: 800; background: #8BE36E; color: #0B0E14"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18"/></svg>Escalas</a><a href="BWMusicas.dc.html" class="pr" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 15px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>Músicas</a><a href="BWEstudio.dc.html" class="pr" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 15px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>Estúdio</a><a href="BWInicio.dc.html" class="pr" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 15px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Conversa</a><a href="BWAdmin.dc.html" class="pr" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 15px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM12 8v4M12 16h0"/></svg>Administrar</a>
+<span style="flex: 1"></span>
+<a href="Main.dc.html" class="pr" style="display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 16px; background: #07110B; border: 1px solid #24402F; color: #F5F0E6; text-decoration: none"><span style="width: 32px; height: 32px; border-radius: 10px; background: #C6F432; color: #07110B; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center">B.</span><span style="font-size: 13px; font-weight: 700">App da Base Jovem</span></a>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 6px 0"><span style="width: 38px; height: 38px; border-radius: 13px; background: #8BE36E; color: #0B0E14; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center">IR</span><span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 14px">Iago Rhyan</span><span style="font-size: 12px; color: #8BE36E; font-weight: 700">Líder</span></span></div>
+</aside>
+<main class="sc" style="flex: 1; min-width: 0; overflow-y: auto; padding: 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<header class="st" style="display: flex; align-items: flex-end; gap: 14px">
+<div style="flex: 1; min-width: 0"><div style="font-size: 13px; font-weight: 800; letter-spacing: 1.5px; color: #8BE36E">DEZEMBRO 2026</div><h1 style="margin: 4px 0 0; font-size: 38px; font-weight: 900; letter-spacing: -1.4px; line-height: 1">Escalas</h1></div>
+<button type="button" class="pr" style="height: 46px; padding: 0 16px; border-radius: 23px; border: 1px solid #2A3344; background: #141922; color: #F5F0E6; font-weight: 700; font-size: 14px">Gerenciar</button><button type="button" class="pr" style="height: 46px; padding: 0 18px; border-radius: 23px; border: 0; background: #8BE36E; color: #0B0E14; font-weight: 900; font-size: 15px">+ Nova escala</button>
+<button type="button" class="pr" aria-label="Avisos, 2 novos" style="position: relative; width: 46px; height: 46px; border-radius: 15px; background: #141922; border: 1px solid #2A3344; color: #F5F0E6; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span style="position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: #FF7A59; color: #0B0E14; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center">2</span></button>
+</header>
+<div role="tablist" style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button type="button" role="tab" aria-selected="{{t.on}}" class="pr" onClick="{{t.pick}}" style="height: 42px; padding: 0 18px; border-radius: 21px; border: 1px solid {{t.border}}; background: {{t.bg}}; color: {{t.fg}}; font-weight: 800; font-size: 14px; white-space: nowrap">{{t.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{tList}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; align-items: start">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{list}}" as="e" hint-placeholder-count="4">
+<a href="BWEscala.dc.html" class="pr st" style="display: flex; gap: 14px; padding: 16px; border-radius: 26px; background: #141922; border: 1px solid #2A3344; box-shadow: {{e.ring}}; color: #F5F0E6; text-decoration: none; animation-delay: {{e.d}}">
+<span style="width: 62px; flex-shrink: 0; border-radius: 18px; background: {{e.dateBg}}; color: {{e.dateFg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 0"><span style="font-size: 11px; font-weight: 900; letter-spacing: 1px">{{e.dow}}</span><span style="font-size: 28px; font-weight: 900; line-height: 1">{{e.day}}</span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px">
+<span style="display: flex; align-items: center; gap: 6px"><span style="font-size: 10px; font-weight: 900; letter-spacing: .6px; padding: 3px 7px; border-radius: 7px; background: {{e.kindBg}}; color: #0B0E14">{{e.kind}}</span><span style="font-size: 13px; color: #9AA4B6; font-weight: 600">{{e.time}}</span></span>
+<span style="font-weight: 800; font-size: 19px">{{e.t}}</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="display: flex"><sc-for list="{{e.faces}}" as="f" hint-placeholder-count="5"><span style="width: 28px; height: 28px; border-radius: 14px; background: {{f.c}}; border: 2px solid #141922; margin-left: {{f.ml}}; color: #0B0E14; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center">{{f.i}}</span></sc-for></span><span style="font-size: 12px; color: #9AA4B6">{{e.count}}</span></span>
+<span style="display: {{e.meDisp}}; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: {{e.stFg}}"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{e.stFg}}"></span>{{e.me}}</span>
+</span>
+</a>
+</sc-for>
+</div>
+<div class="st" style="border-radius: 26px; background: #141922; border: 1px solid #2A3344; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-weight: 800; font-size: 18px">Dezembro 2026</span>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center">
+<sc-for list="{{dow}}" as="w" hint-placeholder-count="7"><span style="font-size: 11px; font-weight: 800; color: #9AA4B6; padding: 4px 0">{{w}}</span></sc-for>
+<sc-for list="{{cal}}" as="c" hint-placeholder-count="35"><button type="button" class="pr" onClick="{{c.pick}}" aria-label="{{c.aria}}" style="height: 42px; border-radius: 12px; border: 0; background: {{c.bg}}; color: {{c.fg}}; font-weight: 700; font-size: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; opacity: {{c.op}}">{{c.n}}<span style="width: 5px; height: 5px; border-radius: 3px; background: {{c.dot}}"></span></button></sc-for>
+</div>
+<div style="padding: 12px; border-radius: 16px; background: #10141C"><div style="font-weight: 800; font-size: 15px">{{dayTitle}}</div><div style="font-size: 13px; color: #9AA4B6; margin-top: 3px">{{dayText}}</div></div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{tBoard}}" hint-placeholder-val="{{ false }}">
+<div class="st" style="border-radius: 26px; background: #141922; border: 1px solid #2A3344; overflow: hidden">
+<div style="display: grid; grid-template-columns: 180px repeat(5, minmax(0, 1fr)); font-size: 13px; font-weight: 800; color: #9AA4B6; background: #1D2430"><span style="padding: 14px">Função</span><span style="padding: 14px; text-align: center">Sáb 06</span><span style="padding: 14px; text-align: center">Sáb 13</span><span style="padding: 14px; text-align: center">Sex 19 · ensaio</span><span style="padding: 14px; text-align: center">Sáb 20</span><span style="padding: 14px; text-align: center">Sáb 27</span></div>
+<sc-for list="{{board}}" as="r" hint-placeholder-count="8">
+<div style="display: grid; grid-template-columns: 180px repeat(5, minmax(0, 1fr)); border-top: 1px solid #1D2430; align-items: center"><span style="padding: 12px 14px; font-size: 14px; font-weight: 700">{{r.f}}</span>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><span style="margin: 6px; height: 40px; border-radius: 12px; background: {{c.bg}}; color: {{c.fg}}; border: 1px dashed {{c.bd}}; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px">{{c.t}}</span></sc-for>
+</div>
+</sc-for>
+</div>
+<div style="font-size: 13px; color: #9AA4B6">Toque num quadrinho vazio pra escalar alguém. Riscado: a pessoa marcou que não pode.</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'prox', day: 20 }; }
+  renderVals() {
+    const s = this.state;
+    const mkTabs = (ids, cur, set) => ids.map(([id, label]) => { const on = id === cur; return { label, on: on ? 'true' : 'false', bg: on ? '#F5F0E6' : '#141922', fg: on ? '#0B0E14' : '#C7CEDB', border: on ? '#F5F0E6' : '#2A3344', pick: () => set(id) }; });
+    const P = { IA: ['Iago', '#8BE36E'], AC: ['Ana Clara', '#4FD1C5'], PE: ['Pedro', '#B69CFF'], JU: ['Ju', '#FF7A59'], LM: ['Lucas M.', '#F5F0E6'], RA: ['Rafa', '#C6F432'], BI: ['Bia', '#9AA4B6'] };
+    const fx = (ks) => ks.map((k, i) => ({ i: k, c: P[k][1], ml: i ? '-8px' : '0' }));
+    const E = [['SEX', '19', 'Ensaio geral', 'ENSAIO', '#4FD1C5', '19h · Sala 2', ['AC', 'PE', 'IA'], 'Você: violão · confirmado', '#4FD1C5', true], ['SÁB', '20', 'Classe de sábado', 'CULTO', '#8BE36E', '8h30 · Templo', ['AC', 'PE', 'JU', 'IA', 'LM'], 'Você: violão · pendente', '#8BE36E', true], ['SÁB', '27', 'Classe de sábado', 'CULTO', '#8BE36E', '8h30 · Templo', ['RA', 'LM', 'BI'], '', '', false], ['QUA', '31', 'Virada da Base', 'EVENTO', '#B69CFF', '21h · Salão', ['AC', 'JU', 'RA', 'PE'], 'Você: som · confirmado', '#4FD1C5', true]];
+    const pick = s.tab === 'minhas' ? E.filter((e) => e[9]) : E;
+    const list = pick.map((e, i) => ({ dow: e[0], day: e[1], t: e[2], kind: e[3], kindBg: e[4], time: e[5], faces: fx(e[6]), count: e[6].length + ' pessoas', me: e[7], meDisp: e[7] ? 'flex' : 'none', stFg: e[8] || '#9AA4B6', dateBg: e[9] ? '#8BE36E' : '#1D2430', dateFg: e[9] ? '#0B0E14' : '#F5F0E6', ring: e[9] ? 'inset 4px 0 0 #8BE36E' : 'none', d: (i * 0.04) + 's' }));
+    const ev = { 6: 'Classe de sábado', 13: 'Classe de sábado', 19: 'Ensaio geral', 20: 'Classe de sábado', 27: 'Classe de sábado', 31: 'Virada da Base' };
+    const cal = []; for (let i = 0; i < 35; i++) { const n = i - 1; const valid = n >= 1 && n <= 31; const on = valid && n === s.day; cal.push({ n: valid ? String(n) : '', aria: valid ? n + ' de dezembro' : 'vazio', op: valid ? 1 : 0, bg: on ? '#F5F0E6' : 'transparent', fg: on ? '#0B0E14' : '#F5F0E6', dot: valid && ev[n] ? (on ? '#0B0E14' : '#8BE36E') : 'transparent', pick: () => valid && this.setState({ day: n }) }); }
+    const F = [['Ministro(a)', ['AC', 'PE', '', 'AC', '']], ['Backing vocal', ['JU', 'JU', 'JU', 'JU', 'BI']], ['Violão', ['IA', 'RA', 'IA', 'IA', '!RA']], ['Baixo', ['LM', 'LM', 'LM', 'LM', '']], ['Bateria', ['RA', 'PE', 'RA', '!RA', 'PE']], ['Teclado', ['BI', '', 'BI', '', 'BI']], ['Som', ['PE', 'LM', '', 'PE', '']], ['Projeção · Base Lyrics', ['BI', 'BI', '', 'BI', '']]];
+    const board = F.map(([f, ks]) => ({ f, cells: ks.map((k) => { const no = k[0] === '!'; const kk = no ? k.slice(1) : k; return { t: kk ? P[kk][0] + (no ? ' ✕' : '') : '+', bg: kk && !no ? P[kk][1] : 'transparent', fg: no ? '#FF7A59' : (kk ? '#0B0E14' : '#5B6275'), bd: kk && !no ? 'transparent' : (no ? '#FF7A59' : '#2A3344') }; }) }));
+    return {
+      tabs: mkTabs([['prox', 'Próximas'], ['minhas', 'Minhas'], ['board', 'Quadro do mês']], s.tab, (id) => this.setState({ tab: id })),
+      tList: s.tab !== 'board', tBoard: s.tab === 'board', list, cal, board, dow: ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'],
+      dayTitle: s.day + ' de dezembro', dayText: ev[s.day] ? ev[s.day] + ' · toque pra abrir' : 'Nada marcado · criar escala neste dia'
+    };
+  }
+}
+</script>
+</body>
+</html>

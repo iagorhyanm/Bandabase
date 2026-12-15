@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Banda Base — Início (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.sc>*,.hs>*{flex-shrink:0}.sc,.hs{scrollbar-width:none}.sc::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+a{color:#8BE36E}a:hover{color:#B4F09A}
+button,input,textarea,select{font-family:inherit}
+/* ===== Motion v3 — Base App =====
+   Frequência decide: toque/nav = quase instantâneo · tela/cartão = sutil (Jakub) · ao vivo/jogo/celebração = expressivo (Jhey) */
+:root{--e-out:cubic-bezier(.22,1,.36,1);--e-in:cubic-bezier(.55,0,1,.45);--e-io:cubic-bezier(.65,0,.35,1);--e-sheet:cubic-bezier(.32,.72,0,1);--e-pop:cubic-bezier(.34,1.45,.64,1);--d1:120ms;--d2:200ms;--d3:320ms;--d4:460ms;--d5:720ms}
+@supports (animation-timing-function:linear(0,1)){:root{--e-pop:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1)}}
+/* entrada de tela: opacidade + 10px + blur, cascata de 40ms (máx. 280ms) */
+.st{animation:stIn var(--d4) var(--e-out) both}
+@keyframes stIn{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.sc>.st:nth-child(2),.hs>.st:nth-child(2){animation-delay:40ms}.sc>.st:nth-child(3),.hs>.st:nth-child(3){animation-delay:80ms}.sc>.st:nth-child(4),.hs>.st:nth-child(4){animation-delay:120ms}.sc>.st:nth-child(5),.hs>.st:nth-child(5){animation-delay:160ms}.sc>.st:nth-child(6),.hs>.st:nth-child(6){animation-delay:200ms}.sc>.st:nth-child(7),.hs>.st:nth-child(7){animation-delay:240ms}.sc>.st:nth-child(n+8),.hs>.st:nth-child(n+8){animation-delay:280ms}
+/* toque: resposta imediata, sem bounce */
+.pr{cursor:pointer;transition:transform var(--d1) var(--e-out),filter var(--d2) var(--e-out),background-color var(--d2) var(--e-out),color var(--d2) var(--e-out)}
+.pr:active{transform:scale(.97);transition-duration:60ms}
+@media (hover:hover){.pr:hover{filter:brightness(1.06)}}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8BE36E;outline-offset:2px}
+/* troca de ícone (curtir, confirmar) */
+.ic-in{animation:icIn 280ms var(--e-pop) both}@keyframes icIn{from{opacity:.4;transform:scale(.75);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* folha de baixo */
+.sheet{animation:sheetUp 520ms var(--e-sheet) both}@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+/* ponto AO VIVO: fixo, com 3 ondas e para */
+.live{position:relative;flex-shrink:0}.live::after{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;animation:ring 1.6s var(--e-out) 3 both}@keyframes ring{from{transform:scale(1);opacity:.6}to{transform:scale(2.8);opacity:0}}
+/* momentos de jogo/celebração (raros: podem brilhar) */
+.pop{animation:pop 560ms var(--e-pop) both}@keyframes pop{from{opacity:0;transform:scale(.85);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.medal{animation:medal 900ms var(--e-pop) both}@keyframes medal{from{opacity:0;transform:perspective(600px) rotateY(300deg) scale(.7)}to{opacity:1;transform:none}}
+.grow{transform-origin:bottom;animation:grow var(--d5) var(--e-pop) both}@keyframes grow{from{transform:scaleY(.04)}to{transform:none}}
+.slide{animation:slide 420ms var(--e-out) both}@keyframes slide{from{opacity:0;transform:translateX(-24px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.cf{position:absolute;top:-20px;width:11px;height:16px;animation:fall 3.2s linear 2 both}@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(760px) rotate(540deg)}}
+/* estados funcionais (carregando / lendo QR) */
+.scanline{animation:scan 2.4s var(--e-io) infinite alternate}@keyframes scan{from{transform:translateY(0)}to{transform:translateY(100%)}}
+.ping{animation:ping 1.6s var(--e-out) infinite}@keyframes ping{from{transform:scale(.4);opacity:.8}to{transform:scale(2.4);opacity:0}}
+.bar{transform-origin:left;animation:fill 1.8s var(--e-io) both}@keyframes fill{from{transform:scaleX(0)}to{transform:none}}
+.qr{animation:qrIn 420ms var(--e-out)}@keyframes qrIn{from{opacity:.2;transform:scale(.98);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* menos movimento: tudo vai direto ao estado final; enfeites somem */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.cf,.ping,.scanwrap,.live::after{display:none!important}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; overflow: hidden; background: #0B0E14; color: #F5F0E6; font-family: Outfit, sans-serif; display: flex">
+<aside style="width: 248px; flex-shrink: 0; background: #10141C; border-right: 1px solid #1D2430; display: flex; flex-direction: column; padding: 20px 14px; box-sizing: border-box; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 6px 18px"><span style="width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, #D8FA6A, #2FB36B); color: #0B0E14; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></span><span style="display: flex; flex-direction: column; line-height: 1"><span style="font-size: 17px; font-weight: 900; letter-spacing: -.4px">BANDA BASE<span style="color: #FFB547">.</span></span><span style="font-size: 11px; color: #9AA4B6; font-weight: 600; margin-top: 3px">da família Base Jovem</span></span></div>
+<a href="BWInicio.dc.html" aria-current="page" class="pr" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 15px; text-decoration: none; font-size: 15px; font-weight: 800; background: #8BE36E; color: #0B0E14"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a><a href="BWEscalas.dc.html" class="pr" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 15px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18"/></svg>Escalas</a><a href="BWMusicas.dc.html" class="pr" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 15px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>Músicas</a><a href="BWEstudio.dc.html" class="pr" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 15px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>Estúdio</a><a href="BWInicio.dc.html" class="pr" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 15px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Conversa</a><a href="BWAdmin.dc.html" class="pr" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 15px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM12 8v4M12 16h0"/></svg>Administrar</a>
+<span style="flex: 1"></span>
+<a href="Main.dc.html" class="pr" style="display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 16px; background: #07110B; border: 1px solid #24402F; color: #F5F0E6; text-decoration: none"><span style="width: 32px; height: 32px; border-radius: 10px; background: #C6F432; color: #07110B; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center">B.</span><span style="font-size: 13px; font-weight: 700">App da Base Jovem</span></a>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 6px 0"><span style="width: 38px; height: 38px; border-radius: 13px; background: #8BE36E; color: #0B0E14; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center">IR</span><span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 14px">Iago Rhyan</span><span style="font-size: 12px; color: #8BE36E; font-weight: 700">Líder</span></span></div>
+</aside>
+<main class="sc" style="flex: 1; min-width: 0; overflow-y: auto; padding: 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<header class="st" style="display: flex; align-items: flex-end; gap: 14px">
+<div style="flex: 1; min-width: 0"><div style="font-size: 13px; font-weight: 800; letter-spacing: 1.5px; color: #8BE36E">TERÇA, 15 DE DEZEMBRO</div><h1 style="margin: 4px 0 0; font-size: 38px; font-weight: 900; letter-spacing: -1.4px; line-height: 1">Boa tarde, Iago</h1></div>
+<a href="BWEscalas.dc.html" class="pr" style="height: 46px; padding: 0 18px; border-radius: 23px; background: linear-gradient(135deg, #D8FA6A, #2FB36B); color: #0B0E14; font-weight: 900; font-size: 15px; display: flex; align-items: center; gap: 8px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova escala</a>
+<button type="button" class="pr" aria-label="Avisos, 2 novos" style="position: relative; width: 46px; height: 46px; border-radius: 15px; background: #141922; border: 1px solid #2A3344; color: #F5F0E6; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span style="position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: #FF7A59; color: #0B0E14; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center">2</span></button>
+</header>
+<div style="display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 18px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
+<div class="st" style="position: relative; overflow: hidden; border-radius: 32px; background: linear-gradient(135deg, #D8FA6A, #2FB36B); color: #0B0E14; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<svg aria-hidden="true" width="320" height="320" viewBox="0 0 24 24" fill="none" stroke="rgba(11,14,20,.08)" stroke-width="1.3" style="position: absolute; right: -60px; top: -70px"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 900; letter-spacing: 1px; padding: 5px 10px; border-radius: 9px; background: #0B0E14; color: #8BE36E">PRÓXIMA ESCALA</span><span style="font-size: 14px; font-weight: 700">em 5 dias</span></div>
+<a href="BWEscala.dc.html" style="color: inherit; text-decoration: none"><div style="font-size: 44px; font-weight: 900; letter-spacing: -1.6px; line-height: 1">Classe de sábado</div><div style="font-size: 18px; font-weight: 700; margin-top: 6px">Sáb, 20 dez · 8h30 · Templo · Você no violão</div></a>
+<div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap"><span style="display: flex"><sc-for list="{{faces}}" as="f" hint-placeholder-count="5"><span style="width: 38px; height: 38px; border-radius: 19px; background: {{f.c}}; border: 2px solid #8BE36E; margin-left: {{f.ml}}; color: #0B0E14; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center">{{f.i}}</span></sc-for></span><span style="font-size: 14px; font-weight: 700">7 pessoas · 4 confirmaram</span><span style="flex: 1"></span>
+<sc-if value="{{pending}}" hint-placeholder-val="{{ true }}"><button type="button" class="pr" onClick="{{confirm}}" style="height: 50px; padding: 0 22px; border-radius: 18px; border: 0; background: #0B0E14; color: #8BE36E; font-weight: 900; font-size: 15px">Confirmar presença</button><button type="button" class="pr" onClick="{{decline}}" style="height: 50px; padding: 0 18px; border-radius: 18px; border: 2px solid #0B0E14; background: transparent; color: #0B0E14; font-weight: 800; font-size: 15px">Não posso</button></sc-if>
+<sc-if value="{{answered}}" hint-placeholder-val="{{ false }}"><span class="pop" style="height: 50px; padding: 0 16px; border-radius: 18px; background: rgba(11,14,20,.12); display: flex; align-items: center; gap: 10px; font-weight: 800">{{ansText}}<button type="button" class="pr" onClick="{{undo}}" style="height: 36px; padding: 0 12px; border-radius: 12px; border: 0; background: #0B0E14; color: #F5F0E6; font-weight: 700; font-size: 12px">{{ansAction}}</button></span></sc-if>
+</div>
+</div>
+
+<div class="st" style="border-radius: 26px; background: #141922; border: 1px solid #2A3344; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 14px"><span style="font-weight: 800; font-size: 20px">Ensaio pra sábado</span><div style="flex: 1; height: 10px; border-radius: 5px; background: #1D2430; overflow: hidden"><div style="height: 10px; width: 100%; background: #4FD1C5; transform-origin: left; transform: scaleX({{ready}}); transition: transform var(--d4) var(--e-out)"></div></div><span style="font-size: 14px; font-weight: 800; color: #4FD1C5">{{readyLabel}}</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{songs}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 20px; background: #10141C; border: 1px solid #1D2430">
+<span style="width: 44px; height: 44px; border-radius: 14px; background: #1D2430; color: #8BE36E; font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{s.tom}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.t}}</span><span style="font-size: 12px; color: #9AA4B6">{{s.meta}}</span></span>
+<button type="button" class="pr" onClick="{{s.toggle}}" aria-pressed="{{s.on}}" style="height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid {{s.border}}; background: {{s.bg}}; color: {{s.fg}}; font-weight: 800; font-size: 12px; white-space: nowrap">{{s.label}}</button>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
+<div class="st" style="border-radius: 26px; background: #F5F0E6; color: #0B0E14; padding: 18px"><div style="font-size: 12px; font-weight: 900; letter-spacing: 1px; color: #2E6B2C">MURAL</div><div style="font-size: 20px; font-weight: 800; line-height: 1.2; margin-top: 6px">Ensaio geral sexta, 19h, na sala 2</div><div style="font-size: 13px; font-weight: 700; color: #5B6275; margin-top: 10px">Iago · ontem</div></div>
+<div class="st" style="border-radius: 26px; background: #141922; border: 1px solid #2A3344; padding: 16px; display: flex; align-items: center; gap: 12px"><span style="width: 44px; height: 44px; border-radius: 14px; background: #FF7A59; color: #0B0E14; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span><span style="flex: 1; font-weight: 800; font-size: 15px">Hoje é aniversário da Ju</span><button type="button" class="pr" onClick="{{congrats}}" style="height: 38px; padding: 0 12px; border-radius: 12px; border: 0; background: {{cgBg}}; color: {{cgFg}}; font-weight: 800; font-size: 12px; white-space: nowrap">{{cgLabel}}</button></div>
+<div class="st" style="border-radius: 26px; background: #141922; border: 1px solid #2A3344; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-weight: 800; font-size: 17px">Conversa da banda</span><span style="font-size: 12px; color: #8BE36E; font-weight: 800">3 novas</span></div>
+<sc-for list="{{chat}}" as="m" hint-placeholder-count="3"><div style="display: flex; gap: 10px; align-items: flex-start"><span style="width: 30px; height: 30px; border-radius: 10px; background: {{m.c}}; color: #0B0E14; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{m.i}}</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 12px; font-weight: 800; color: {{m.c}}">{{m.who}}</span><span style="font-size: 14px; color: #C7CEDB">{{m.t}}</span></span></div></sc-for>
+<input type="text" placeholder="Escreva pra banda" aria-label="Mensagem" style="height: 46px; padding: 0 14px; border-radius: 16px; border: 1px solid #2A3344; background: #10141C; color: #F5F0E6; font-size: 14px; outline: none">
+</div>
+<div class="st" style="border-radius: 26px; background: #141922; border: 1px solid #2A3344; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span style="font-weight: 800; font-size: 17px">Próximas datas</span>
+<sc-for list="{{dates}}" as="d" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 12px; padding: 6px 0"><span style="width: 44px; border-radius: 12px; background: {{d.bg}}; color: {{d.fg}}; text-align: center; padding: 4px 0; font-weight: 900; font-size: 18px; line-height: 1.05">{{d.day}}<span style="display: block; font-size: 9px">{{d.dow}}</span></span><span style="flex: 1; font-weight: 700; font-size: 14px">{{d.t}}</span><span style="font-size: 12px; color: #9AA4B6">{{d.h}}</span></div></sc-for>
+</div>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { ans: null, done: { 0: true }, cg: false }; }
+  renderVals() {
+    const s = this.state;
+    const P = { IA: ['Iago', '#8BE36E'], AC: ['Ana Clara', '#4FD1C5'], PE: ['Pedro', '#B69CFF'], JU: ['Ju', '#FF7A59'], LM: ['Lucas M.', '#F5F0E6'], RA: ['Rafa', '#C6F432'], BI: ['Bia', '#9AA4B6'] };
+    const faces = ['AC', 'PE', 'JU', 'LM', 'RA', 'BI'].map((k, i) => ({ i: k, c: P[k][1], ml: i ? '-10px' : '0' }));
+    const S = [['Firmes na Base', 'G', 'Canta: Ana Clara · 5/7 ensaiaram'], ['[Louvor de abertura]', 'D', 'Canta: Pedro · 4/7 ensaiaram'], ['[Louvor da lição]', 'A', 'Canta: Ana Clara · 3/7'], ['[Louvor de oração]', 'E', 'Canta: Ju · 6/7 ensaiaram']];
+    const songs = S.map(([t, tom, meta], i) => { const on = !!s.done[i]; return { t, tom, meta, on: on ? 'true' : 'false', label: on ? 'Ensaiei ✓' : 'Ensaiei', bg: on ? '#4FD1C5' : 'transparent', fg: on ? '#0B0E14' : '#C7CEDB', border: on ? '#4FD1C5' : '#2A3344', toggle: () => this.setState({ done: Object.assign({}, s.done, { [i]: !on }) }) }; });
+    const n = Object.values(s.done).filter(Boolean).length;
+    const ready = Math.min(1, 0.3 + n * 0.16);
+    const chat = [['AC', 'Sábado a gente abre com Firmes na Base?'], ['PE', 'Levo o cajón pro ensaio de sexta'], ['JU', 'Ensaiei as vozes no estúdio ontem']].map(([k, t]) => ({ i: k, who: P[k][0], c: P[k][1], t }));
+    const dates = [['19', 'SEX', 'Ensaio geral', '19h', true], ['20', 'SÁB', 'Classe de sábado', '8h30', true], ['27', 'SÁB', 'Classe de sábado', '8h30', false], ['31', 'QUA', 'Virada da Base', '21h', true]].map(([day, dow, t, h, me]) => ({ day, dow, t, h, bg: me ? '#8BE36E' : '#1D2430', fg: me ? '#0B0E14' : '#F5F0E6' }));
+    return {
+      faces, songs, chat, dates, ready: ready.toFixed(2), readyLabel: 'banda ' + Math.round(ready * 100) + '% pronta',
+      pending: !s.ans, answered: !!s.ans, ansText: s.ans === 'yes' ? 'Presença confirmada' : 'Você avisou que não pode', ansAction: s.ans === 'yes' ? 'Pedir troca' : 'Desfazer',
+      confirm: () => this.setState({ ans: 'yes' }), decline: () => this.setState({ ans: 'no' }), undo: () => this.setState({ ans: null }),
+      congrats: () => this.setState({ cg: true }), cgLabel: s.cg ? 'Enviado ✓' : 'Mandar parabéns', cgBg: s.cg ? '#1D2430' : '#FF7A59', cgFg: s.cg ? '#FF7A59' : '#0B0E14'
+    };
+  }
+}
+</script>
+</body>
+</html>
