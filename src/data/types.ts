@@ -1,0 +1,118 @@
+/** Modelos do Banda Base. As telas só conhecem estes tipos (nunca a origem dos dados). */
+
+export type BandRole = "lider" | "coordenador" | "membro";
+
+export type Person = {
+  id: string;
+  name: string;
+  fullName: string;
+  initials: string;
+  color: string;
+  /** "MM-DD" */
+  birthday?: string;
+  bandRole: BandRole;
+  /** Funções na banda: Violão, Projeção... */
+  roles: string[];
+  /** Vezes por mês que quer servir (0 = tanto faz). */
+  perMonth: number;
+  /** Datas "AAAA-MM-DD" em que não pode. */
+  unavailable: string[];
+  /** Acessos extras dados pelo líder. */
+  perms: Perm[];
+};
+
+export type Perm = "escalas" | "musicas" | "audio";
+
+export type Key = "C" | "C#" | "D" | "Eb" | "E" | "F" | "F#" | "G" | "Ab" | "A" | "Bb" | "B";
+export const KEYS: Key[] = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+
+export type Meter = "4/4" | "3/4" | "6/8" | "2/4";
+export type Moment = "Abertura" | "Louvor" | "Oração" | "Lição" | "Final";
+
+export type PartKind = "intro" | "verso" | "pre" | "refrao" | "ponte" | "instrumental" | "final";
+
+export type SongPart = { id: string; kind: PartKind; label: string };
+
+export type Song = {
+  id: string;
+  title: string;
+  artist: string;
+  key: string;
+  minor: boolean;
+  originalKey: string;
+  bpm: number;
+  meter: Meter;
+  moment: Moment | "";
+  leads: string[];
+  parts: SongPart[];
+  youtube: string;
+  spotify: string;
+  chords: string;
+  lyrics: string;
+  note: string;
+  timesPlayed: number;
+  /** "AAAA-MM-DD" da última vez que foi tocada. */
+  lastPlayed: string;
+  hasMultitrack: boolean;
+  cover: string;
+  created: number;
+};
+
+export type SlotStatus = "confirmado" | "pendente" | "nao";
+export type TeamGroup = "louvor" | "musicos" | "tecnica";
+
+export type Slot = {
+  id: string;
+  group: TeamGroup;
+  role: string;
+  personId: string;
+  status: SlotStatus;
+};
+
+export type ScheduleKind = "culto" | "ensaio" | "evento";
+
+export type Schedule = {
+  id: string;
+  kind: ScheduleKind;
+  title: string;
+  /** "AAAA-MM-DD" */
+  date: string;
+  /** "8h30" */
+  time: string;
+  place: string;
+  outfit: string;
+  songs: { songId: string; key: string; singer: string }[];
+  slots: Slot[];
+  script: { time: string; title: string; who: string }[];
+  playlist: string;
+};
+
+export type Message = { id: string; channel: string; personId: string; text: string; at: number };
+
+export type Post = { id: string; text: string; personId: string; at: number };
+
+export type Band = {
+  id: string;
+  name: string;
+  inviteCode: string;
+  plan: { name: string; people: number; maxPeople: number; usedGB: number; maxGB: number };
+};
+
+export type DbState = {
+  version: number;
+  band: Band;
+  meId: string;
+  /** "Ver como membro" (só muda a tela, não as permissões reais). */
+  viewAsMember: boolean;
+  people: Person[];
+  songs: Song[];
+  schedules: Schedule[];
+  /** scheduleId -> songId -> ids de quem ensaiou */
+  rehearsed: Record<string, Record<string, string[]>>;
+  messages: Message[];
+  posts: Post[];
+  /** Até quando li cada canal da Conversa. */
+  readAt: Record<string, number>;
+  /** aniversários já parabenizados: "personId:AAAA" */
+  congrats: string[];
+};
