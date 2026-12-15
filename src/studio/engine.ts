@@ -27,6 +27,20 @@ export class Engine {
     this.len = Math.max(0, ...bufs.map((b) => b.length));
   }
 
+  /** Picos de cada faixa (0..1), para desenhar as ondas. */
+  peaks(n = 90): number[][] {
+    return this.chans.map(({ buf }) => {
+      const d = buf.getChannelData(0), step = Math.max(1, Math.floor(this.len / n)), out: number[] = [];
+      for (let i = 0; i < n; i++) {
+        let m = 0;
+        for (let j = i * step; j < Math.min(d.length, (i + 1) * step); j += 16) m = Math.max(m, Math.abs(d[j]));
+        out.push(m);
+      }
+      const top = Math.max(0.01, ...out);
+      return out.map((v) => v / top);
+    });
+  }
+
   private mix(t: Float32Array, n: number, p: number) {
     if (this.loop && p >= this.loop[1]) { p = this.loop[0]; this.filter.sourcePosition = p; }
     const solo = this.chans.some((c) => c.solo);

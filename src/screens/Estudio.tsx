@@ -57,6 +57,7 @@ function Studio({ songId }: { songId: string }) {
   const [sheet, setSheet] = useState(false);
   const [rec, setRec] = useState<MediaRecorder | null>(null);
   const [busy, setBusy] = useState("");
+  const [waves, setWaves] = useState<number[][]>([]);
 
   useEffect(() => {
     if (!tracks.length) { setState("empty"); return; }
@@ -71,6 +72,7 @@ function Studio({ songId }: { songId: string }) {
         if (dead) return;
         tracks.forEach((tr, i) => (e.chans[i].fone = tr.headphonesOnly));
         e.onEnd = () => setPlaying(false);
+        setWaves(e.peaks(layout === "phone" ? 60 : 90));
         setState("ready");
       })
       .catch(() => !dead && setState("error"));
@@ -162,6 +164,7 @@ function Studio({ songId }: { songId: string }) {
     }
   };
 
+  const anySolo = Object.values(mix).some((x) => x.solo);
   const peaks = song.peaks ?? Array.from({ length: 120 }, (_, i) => 0.3 + 0.5 * Math.abs(Math.sin(i * 0.37)));
   const wide = layout !== "phone";
 
@@ -207,17 +210,18 @@ function Studio({ songId }: { songId: string }) {
 
       {tracks.length > 0 && (
         <div className="card" style={{ padding: 8 }}>
-          {tracks.map((tr) => {
+          {tracks.map((tr, i) => {
             const m = mix[tr.id] ?? { gain: 0.8, mute: false, solo: false };
             const on = (b: boolean, c: string) => (b ? { background: c, color: "#0B0E14" } : undefined);
             return (
-              <div key={tr.id} className="row" style={{ gap: 8, padding: "8px 6px" }}>
+              <div key={tr.id} className="row" style={{ gap: 8, padding: "8px 6px", flexWrap: wide ? "nowrap" : "wrap" }}>
                 <i style={{ width: 4, height: 26, borderRadius: 2, background: tr.color }} />
                 <b className="ellipsis" style={{ width: wide ? 130 : 90, fontSize: 14 }}>{tr.name}{tr.by && !tr.approved ? " (só você)" : ""}</b>
                 {tr.headphonesOnly && <Headphones size={14} aria-label="Só fone" className="muted" />}
                 <button className="mini-btn" aria-pressed={m.mute} aria-label={`Mudo ${tr.name}`} style={on(m.mute, "var(--coral)")} onClick={() => setM(tr.id, { mute: !m.mute })}>M</button>
                 <button className="mini-btn" aria-pressed={m.solo} aria-label={`Solo ${tr.name}`} style={on(m.solo, "var(--accent)")} onClick={() => setM(tr.id, { solo: !m.solo })}>S</button>
-                <input type="range" className="grow" min={0} max={1} step={0.01} value={m.gain} aria-label={`Volume ${tr.name}`} style={{ accentColor: tr.color, minWidth: 60 }} onChange={(e) => setM(tr.id, { gain: Number(e.target.value) })} />
+                <input type="range" min={0} max={1} step={0.01} value={m.gain} aria-label={`Volume ${tr.name}`} className={wide ? "" : "grow"} style={{ accentColor: tr.color, width: wide ? 90 : undefined }} onChange={(e) => setM(tr.id, { gain: Number(e.target.value) })} />
+                <Wave full={!wide} peaks={waves[i]} color={tr.color} dim={m.mute || (anySolo && !m.solo)} at={t / dur} onSeek={(f) => seek(f * dur)} />
                 {tr.by === db.meId && <button className="mini-btn" aria-label="Apagar minha gravação" onClick={() => run("deleteRecording", { id: tr.id })}>×</button>}
               </div>
             );
@@ -280,6 +284,18 @@ function Studio({ songId }: { songId: string }) {
           <button className="btn btn-outline-ink pr" onClick={() => { setTempo(1); setSemis(0); }}>Voltar ao original</button>
         </div>
       </Sheet>
+    </div>
+  );
+}
+
+function Wave({ full, peaks, color, dim, at, onSeek }: { full: boolean; peaks?: number[]; color: string; dim: boolean; at: number; onSeek: (f: number) => void }) {
+  if (!peaks) return <span className="grow" />;
+  return (
+    <div className="grow" aria-hidden onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); onSeek((e.clientX - r.left) / r.width); }}
+      style={{ display: "flex", alignItems: "center", gap: 1, height: 30, minWidth: 0, flexBasis: full ? "100%" : undefined, cursor: "pointer", opacity: dim ? 0.3 : 1 }}>
+      {peaks.map((p, i) => (
+        <i key={i} style={{ flex: 1, minWidth: 1, height: `${Math.max(6, p * 100)}%`, borderRadius: 1, background: color, opacity: i / peaks.length < at ? 1 : 0.45 }} />
+      ))}
     </div>
   );
 }
