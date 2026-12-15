@@ -172,7 +172,7 @@ export function makeSeed(today = new Date()): DbState {
   const msg = (channel: string, personId: string, text: string, time: number, i: number) => ({ id: `m-${channel}-${i}`, channel, personId, text, at: time });
 
   return {
-    version: 2,
+    version: 3,
     band: { id: "banda-base", name: "Banda Base", inviteCode: "BB-4821", plan: { name: "Grátis", maxPeople: 8, usedGB: 3.2, maxGB: 5 },
       functions: [
         { id: "ministro", name: "Ministro(a)", group: "louvor" },
@@ -213,5 +213,9 @@ export function makeSeed(today = new Date()): DbState {
     posts: [{ id: "mural1", text: "Ensaio geral sexta, 19h, na sala 2", personId: "IA", at: t0 - 24 * 60 * min }],
     readAt: { banda: Math.min(at(14, 8), t0 - 34 * min), sab1: t0 },
     congrats: [],
+    tracks: [],
+    trash: [],
+    agenda: { weekday: 6, time: "8h30", endTime: "10h", place: "Templo", title: "Classe de sábado" },
+    teams: [],
   };
 }

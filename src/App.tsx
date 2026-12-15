@@ -7,6 +7,8 @@ import { Musicas } from "./screens/Musicas";
 import { Conversa } from "./screens/Conversa";
 import { Eu } from "./screens/Eu";
 import { Placeholder } from "./screens/Placeholder";
+import { NovaMusica } from "./screens/NovaMusica";
+import { Multitrack } from "./screens/Multitrack";
 
 export function App() {
   return (
@@ -18,10 +20,10 @@ export function App() {
           <Route path="escalas/nova" element={<Placeholder title="Nova escala" step={6} />} />
           <Route path="escalas/:id" element={<Escala />} />
           <Route path="musicas" element={<Musicas />} />
-          <Route path="musicas/nova" element={<Placeholder title="Nova música" step={3} />} />
+          <Route path="musicas/nova" element={<NovaMusica />} />
           <Route path="musicas/:id" element={<Musicas />} />
-          <Route path="musicas/:id/multitrack" element={<Placeholder title="Carregar multitrack" step={4} />} />
-          <Route path="multitrack" element={<Placeholder title="Carregar multitrack" step={4} />} />
+          <Route path="musicas/:id/multitrack" element={<Multitrack />} />
+          <Route path="multitrack" element={<Multitrack />} />
           <Route path="estudio/:id?" element={<Placeholder title="Estúdio" step={5} />} />
           <Route path="conversa/:canal?" element={<Conversa />} />
           <Route path="admin" element={<Placeholder title="Administrar a banda" step={6} />} />

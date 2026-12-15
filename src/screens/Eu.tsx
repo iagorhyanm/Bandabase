@@ -7,7 +7,7 @@ import { ChevronRight, CircleHelp, Eye, LogOut, Moon, Plus, X } from "lucide-rea
 import { BarsIcon } from "../components/Logo";
 import { BellButton, MonthGrid, MonthNav, Sheet, Switch, TopBar } from "../components/ui";
 import { BASE_APP_URL } from "../layout/Shell";
-import { db, MODE, useDb } from "../data/store";
+import { account, db, MODE, useDb } from "../data/store";
 import { me, ROLE_LABEL, unread } from "../data/selectors";
 import type { DbState } from "../data/types";
 import { isoDate, MONTH_LONG, MONTH_SHORT, pad } from "../utils/dates";
@@ -369,7 +369,10 @@ function Panels({ s, panel, onClose }: { s: DbState; panel: Panel; onClose: () =
             </button>
           </div>
         ) : (
-          <p style={{ margin: 0 }}>O login com a conta da Base Jovem chega com o servidor (etapa 7).</p>
+          <div className="stack" style={{ gap: 12 }}>
+            <p style={{ margin: 0 }}>Sair do Banda Base neste aparelho? Sua conta da Base Jovem continua a mesma.</p>
+            <button type="button" className="btn btn-soft pr" style={{ color: "var(--coral)" }} onClick={() => { account.logout(); onClose(); }}>Sair</button>
+          </div>
         ))}
     </Sheet>
   );

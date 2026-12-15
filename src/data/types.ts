@@ -58,6 +58,32 @@ export type Song = {
   hasMultitrack: boolean;
   cover: string;
   created: number;
+  /** Início de cada parte no áudio, em segundos (Estúdio). */
+  partStarts?: Record<string, number>;
+  /** Forma de onda (0 a 1) para o Estúdio. */
+  peaks?: number[];
+  durationMs?: number;
+};
+
+export type Instrument = "Click" | "Guia" | "Bateria" | "Percussão" | "Baixo" | "Violão" | "Guitarra" | "Teclado" | "Pad" | "Vozes" | "Outro";
+
+export type Track = {
+  id: string;
+  songId: string;
+  name: string;
+  instrument: Instrument;
+  color: string;
+  /** id do arquivo (IndexedDB no demo, /api/files no servidor) */
+  file: string;
+  fileName: string;
+  durationMs: number;
+  headphonesOnly: boolean;
+  order: number;
+  enabled: boolean;
+  bytes: number;
+  /** Gravação "Minha voz": de quem é e se o líder liberou para a banda. */
+  by?: string;
+  approved?: boolean;
 };
 
 export type SlotStatus = "confirmado" | "pendente" | "nao";
@@ -107,6 +133,8 @@ export type Band = {
   inviteCode: string;
   plan: { name: string; maxPeople: number; usedGB: number; maxGB: number };
   functions: BandFunction[];
+  /** Cor de destaque da identidade da banda (opcional). */
+  logoText?: string;
 };
 
 export type DbState = {
@@ -126,4 +154,10 @@ export type DbState = {
   readAt: Record<string, number>;
   /** aniversários já parabenizados: "personId:AAAA" */
   congrats: string[];
+  tracks: Track[];
+  /** Coisas apagadas (voltam pela Lixeira). */
+  trash: { id: string; kind: "song" | "schedule"; title: string; at: number; data: unknown }[];
+  /** Agenda fixa: o horário padrão da classe. */
+  agenda: { weekday: number; time: string; endTime: string; place: string; title: string };
+  teams: { id: string; name: string; members: { fn: string; personId: string }[] }[];
 };

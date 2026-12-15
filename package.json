@@ -10,10 +10,13 @@
     "server": "node server/index.js"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "lucide-react": "^0.468.0",
+    "mysql2": "^3.27.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-router-dom": "^7.6.0"
+    "react-router-dom": "^7.6.0",
+    "soundtouchjs": "^0.3.0"
   },
   "devDependencies": {
     "@fontsource/outfit": "^5.2.5",

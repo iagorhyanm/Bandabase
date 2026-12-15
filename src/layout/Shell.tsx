@@ -9,7 +9,9 @@ import { AudioLines, Calendar, House, MessageCircle, Music, ShieldCheck, UserRou
 import type { ReactNode } from "react";
 import { Logo } from "../components/Logo";
 import { Avatar } from "../components/Avatar";
-import { useDb } from "../data/store";
+import { MODE, useDb, useSession } from "../data/store";
+import { Entrar } from "../screens/Entrar";
+import { Toast } from "../components/Toast";
 import { canAdmin, me, ROLE_LABEL } from "../data/selectors";
 
 export const BASE_APP_URL = import.meta.env.VITE_BASE_APP_URL || "https://base.bylab21.com";
@@ -17,6 +19,12 @@ export const BASE_APP_URL = import.meta.env.VITE_BASE_APP_URL || "https://base.b
 type Item = { to: string; label: string; short?: string; icon: ReactNode; end?: boolean };
 
 export function Shell() {
+  const { status } = useSession();
+  if (MODE === "server" && status !== "ready") return <Entrar />;
+  return <ShellReady />;
+}
+
+function ShellReady() {
   const s = useDb();
   const admin = canAdmin(s);
   const user = me(s);
@@ -71,6 +79,7 @@ export function Shell() {
         <Outlet />
       </main>
 
+      <Toast />
       <nav className="bottom-nav" aria-label="Navegação principal">
         {bottom.map((it) => (
           <NavLink key={it.to} to={it.to} end={it.end} className={({ isActive }) => (isActive ? "active pr" : "pr")} aria-label={it.label}>

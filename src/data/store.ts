@@ -1,189 +1,313 @@
 /**
  * O estado do app. As telas leem com useDb() e mudam com as ações de `db`.
- * Modo demo (sem VITE_API_URL): tudo fica no localStorage deste navegador.
- * Modo servidor: entra na etapa 7 (mesma interface, dados vindos de api-banda).
+ * Modo demo (sem VITE_API_URL): tudo no localStorage e o áudio no IndexedDB.
+ * Modo servidor: a conta da Base Jovem, os dados em api-banda (MySQL) e tempo real por SSE.
+ * As regras de cada ação ficam em shared/ops.js (as mesmas no servidor).
  */
 import { useSyncExternalStore } from "react";
-import type { DbState, Schedule, SlotStatus } from "./types";
+import type { DbState, SlotStatus } from "./types";
 import { makeSeed } from "./seed";
+import { runOp, OpError } from "../../shared/ops.js";
 
-export const MODE: "demo" | "server" = import.meta.env.VITE_API_URL ? "server" : "demo";
-const KEY = "banda-base:demo:v2";
+export const API: string = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+export const MODE: "demo" | "server" = API ? "server" : "demo";
+const KEY = "banda-base:demo:v3";
+const LOCAL = "banda-base:local";
+const AUTH = "banda-base:auth";
 
-function load(): DbState {
+type Session = "loading" | "login" | "join" | "ready" | "offline";
+type Local = { readAt: Record<string, number>; viewAsMember: boolean };
+
+function readJson<T>(k: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const s = JSON.parse(raw) as DbState;
-      if (s && s.version === 2) return s;
-    }
+    const raw = localStorage.getItem(k);
+    return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
-    /* começa do zero */
+    return fallback;
   }
-  return makeSeed();
 }
 
-let state: DbState = load();
+let local: Local = readJson<Local>(LOCAL, { readAt: {}, viewAsMember: false });
+let base: DbState = MODE === "demo" ? loadDemo() : (readJson<DbState | null>(`${KEY}:cache`, null) ?? makeEmpty());
+let state: DbState = withLocal(base);
+let session: Session = MODE === "demo" ? "ready" : "loading";
+let serverVersion = 0;
+let lastError = "";
 const listeners = new Set<() => void>();
 
-function commit(next: DbState) {
-  state = next;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    /* sem espaço: segue só na memória */
-  }
+function makeEmpty(): DbState {
+  const s = makeSeed();
+  return { ...s, people: [], songs: [], schedules: [], messages: [], posts: [], tracks: [], rehearsed: {}, meId: "" };
+}
+
+function loadDemo(): DbState {
+  const s = readJson<DbState | null>(KEY, null);
+  if (s && s.version === 3) return s;
+  const seed = makeSeed();
+  // O demo começa com "Banda toda" com 2 não lidas.
+  local = { ...local, readAt: { ...seed.readAt, ...local.readAt } };
+  return seed;
+}
+
+function withLocal(s: DbState): DbState {
+  return { ...s, readAt: { ...s.readAt, ...local.readAt }, viewAsMember: local.viewAsMember };
+}
+
+function emit() {
+  state = withLocal(base);
   for (const l of listeners) l();
 }
 
-function update(fn: (s: DbState) => DbState) {
-  commit(fn(state));
+function setBase(next: DbState) {
+  base = next;
+  try {
+    localStorage.setItem(MODE === "demo" ? KEY : `${KEY}:cache`, JSON.stringify(next));
+  } catch {
+    /* sem espaço */
+  }
+  emit();
 }
 
-// Outra aba mudou os dados: atualiza esta também.
-if (typeof window !== "undefined") {
+function setLocal(patch: Partial<Local>) {
+  local = { ...local, ...patch };
+  localStorage.setItem(LOCAL, JSON.stringify(local));
+  emit();
+}
+
+if (typeof window !== "undefined" && MODE === "demo") {
   window.addEventListener("storage", (e) => {
     if (e.key === KEY) {
-      state = load();
-      for (const l of listeners) l();
+      base = loadDemo();
+      emit();
     }
   });
 }
 
-function subscribe(l: () => void) {
+const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
-}
+};
 
 export function useDb(): DbState {
   return useSyncExternalStore(subscribe, () => state);
 }
-
 export function getDb(): DbState {
   return state;
 }
+export function useSession(): { status: Session; error: string } {
+  const status = useSyncExternalStore(subscribe, () => session);
+  const error = useSyncExternalStore(subscribe, () => lastError);
+  return { status, error };
+}
 
-const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+/* ---------------------------------------------------------------- servidor */
+
+type Auth = { id: string; token: string };
+const auth = (): Auth | null => readJson<Auth | null>(AUTH, null);
+const headers = (): Record<string, string> => {
+  const a = auth();
+  return a ? { "x-device-id": a.id, "x-device-key": a.token } : {};
+};
+
+async function call<T>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch(API + path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { ...headers(), ...(body === undefined ? {} : { "content-type": "application/json" }) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new OpError(res.status, data.error || "Não deu certo. Tente de novo.");
+  return data as T;
+}
+
+async function refresh() {
+  try {
+    const r = await call<{ state?: DbState; needJoin?: boolean; version: number }>("/api/state");
+    if (r.needJoin) {
+      session = "join";
+      emit();
+      return;
+    }
+    serverVersion = r.version;
+    session = "ready";
+    setBase(r.state!);
+  } catch (e) {
+    if (e instanceof OpError && e.status === 401) {
+      localStorage.removeItem(AUTH);
+      session = "login";
+    } else session = base.meId ? "ready" : "offline";
+    emit();
+  }
+}
+
+let stream: EventSource | null = null;
+let poll: number | undefined;
+function connect() {
+  const a = auth();
+  if (!a) return;
+  stream?.close();
+  stream = new EventSource(`${API}/api/stream?id=${encodeURIComponent(a.id)}&key=${encodeURIComponent(a.token)}`);
+  stream.onmessage = (e) => {
+    const v = Number(JSON.parse(e.data).version) || 0;
+    if (v > serverVersion) refresh();
+  };
+  clearInterval(poll);
+  // Se o SSE cair, pergunta "o que mudou?" de vez em quando.
+  poll = window.setInterval(() => {
+    if (!stream || stream.readyState !== 1) refresh();
+  }, 4000);
+}
+
+if (MODE === "server" && typeof window !== "undefined") {
+  if (auth()) {
+    refresh().then(connect);
+  } else {
+    session = "login";
+  }
+}
+
+export const account = {
+  async login(email: string, password: string) {
+    lastError = "";
+    try {
+      const r = await call<{ id: string; token: string }>("/api/login", { email, password });
+      localStorage.setItem(AUTH, JSON.stringify({ id: r.id, token: r.token }));
+      await refresh();
+      connect();
+    } catch (e) {
+      lastError = e instanceof Error ? e.message : "Não deu certo.";
+      emit();
+    }
+  },
+  async join(code: string) {
+    lastError = "";
+    try {
+      await call("/api/join", { code });
+      await refresh();
+    } catch (e) {
+      lastError = e instanceof Error ? e.message : "Não deu certo.";
+      emit();
+    }
+  },
+  logout() {
+    localStorage.removeItem(AUTH);
+    localStorage.removeItem(`${KEY}:cache`);
+    stream?.close();
+    session = "login";
+    base = makeEmpty();
+    emit();
+  },
+};
+
+/* ---------------------------------------------------------------- ações */
+
+let toastFn: (msg: string) => void = (m) => console.warn(m);
+export function onToast(fn: (msg: string) => void) {
+  toastFn = fn;
+}
+
+/** Roda uma ação: muda na hora (otimista) e, no servidor, confirma ou desfaz. */
+export function run(op: string, args: Record<string, unknown> = {}) {
+  const before = base;
+  try {
+    setBase(runOp(base, base.meId, op, args));
+  } catch (e) {
+    toastFn(e instanceof Error ? e.message : "Não deu certo.");
+    return false;
+  }
+  if (MODE === "server") {
+    call<{ version: number }>(`/api/op/${op}`, args)
+      .then((r) => {
+        if (r.version > serverVersion + 1) refresh();
+        else serverVersion = r.version;
+      })
+      .catch((e) => {
+        setBase(before);
+        toastFn(e instanceof Error ? e.message : "Não deu certo.");
+        refresh();
+      });
+  }
+  return true;
+}
 
 export const db = {
-  /** Confirma, recusa ou volta a pendente a minha vaga na escala. */
-  setMyStatus(scheduleId: string, status: SlotStatus) {
-    update((s) => ({
-      ...s,
-      schedules: s.schedules.map((sc) =>
-        sc.id !== scheduleId ? sc : { ...sc, slots: sc.slots.map((sl) => (sl.personId === s.meId ? { ...sl, status } : sl)) },
-      ),
-    }));
-  },
-
-  /** Marca ou desmarca "Ensaiei" numa música da escala. */
-  toggleRehearsed(scheduleId: string, songId: string) {
-    update((s) => {
-      const bySong = { ...(s.rehearsed[scheduleId] ?? {}) };
-      const list = bySong[songId] ?? [];
-      bySong[songId] = list.includes(s.meId) ? list.filter((p) => p !== s.meId) : [...list, s.meId];
-      return { ...s, rehearsed: { ...s.rehearsed, [scheduleId]: bySong } };
-    });
-  },
-
-  sendMessage(channel: string, text: string) {
-    const t = text.trim();
-    if (!t) return;
-    update((s) => ({ ...s, messages: [...s.messages, { id: uid(), channel, personId: s.meId, text: t.slice(0, 2000), at: Date.now() }] }));
-  },
-
-  markRead(channel: string) {
-    update((s) => ({ ...s, readAt: { ...s.readAt, [channel]: Date.now() } }));
-  },
-
-  congratulate(personId: string) {
-    const tag = `${personId}:${new Date().getFullYear()}`;
-    update((s) => {
-      if (s.congrats.includes(tag)) return s;
-      const p = s.people.find((x) => x.id === personId);
-      return {
-        ...s,
-        congrats: [...s.congrats, tag],
-        messages: [...s.messages, { id: uid(), channel: "banda", personId: s.meId, text: `Parabéns, ${p?.name ?? ""}! Feliz aniversário!`, at: Date.now() }],
-      };
-    });
-  },
-
-  /** Pede troca: a vaga volta a pendente e a equipe da escala fica sabendo na conversa. */
-  requestSwap(scheduleId: string) {
-    update((s) => {
-      const sc = s.schedules.find((x) => x.id === scheduleId);
-      if (!sc) return s;
-      return {
-        ...s,
-        schedules: s.schedules.map((x) =>
-          x.id !== scheduleId ? x : { ...x, slots: x.slots.map((sl) => (sl.personId === s.meId ? { ...sl, status: "pendente" as const } : sl)) },
-        ),
-        messages: [...s.messages, { id: uid(), channel: scheduleId, personId: s.meId, text: "Não vou conseguir nessa data. Pedi troca: alguém pode ficar no meu lugar?", at: Date.now() }],
-      };
-    });
-  },
-
-  /**
-   * Escala alguém numa função, numa data (Quadro do mês).
-   * Se não houver escala nessa data, cria uma "Classe de sábado" com o horário fixo.
-   */
-  assignSlot(date: string, fnId: string, personId: string) {
-    update((s) => {
-      const fn = s.band.functions.find((f) => f.id === fnId);
-      if (!fn) return s;
-      const slot = { id: uid(), fn: fn.id, group: fn.group, role: fn.name, personId, status: "pendente" as const };
-      const sc = s.schedules.find((x) => x.date === date && x.kind === "culto");
-      if (sc) {
-        return { ...s, schedules: s.schedules.map((x) => (x.id === sc.id ? { ...x, slots: [...x.slots.filter((o) => o.fn !== fnId), slot] } : x)) };
-      }
-      const created: Schedule = {
-        id: uid(), kind: "culto", title: "Classe de sábado", date, time: "8h30", endTime: "10h", place: "Templo", outfit: null,
-        songs: [], slots: [slot], script: [], playlist: "",
-      };
-      return { ...s, schedules: [...s.schedules, created] };
-    });
-  },
-
-  /** Tira alguém de uma função numa data. */
-  clearSlot(scheduleId: string, slotId: string) {
-    update((s) => ({ ...s, schedules: s.schedules.map((x) => (x.id === scheduleId ? { ...x, slots: x.slots.filter((o) => o.id !== slotId) } : x)) }));
-  },
-
-  toggleUnavailable(date: string) {
-    update((s) => ({
-      ...s,
-      people: s.people.map((p) =>
-        p.id !== s.meId ? p : { ...p, unavailable: p.unavailable.includes(date) ? p.unavailable.filter((d) => d !== date) : [...p.unavailable, date].sort() },
-      ),
-    }));
-  },
-
-  setPerMonth(n: number) {
-    update((s) => ({ ...s, people: s.people.map((p) => (p.id === s.meId ? { ...p, perMonth: n } : p)) }));
-  },
-
-  addRole(name: string) {
-    update((s) => ({ ...s, people: s.people.map((p) => (p.id === s.meId && !p.roles.includes(name) ? { ...p, roles: [...p.roles, name] } : p)) }));
-  },
-
-  removeRole(name: string) {
-    update((s) => ({ ...s, people: s.people.map((p) => (p.id === s.meId ? { ...p, roles: p.roles.filter((r) => r !== name) } : p)) }));
-  },
-
-  /** Troca o recado fixado no mural. */
-  setMural(text: string) {
-    const t = text.trim();
-    if (!t) return;
-    update((s) => ({ ...s, posts: [{ id: uid(), text: t.slice(0, 280), personId: s.meId, at: Date.now() }] }));
-  },
-
-  setViewAsMember(on: boolean) {
-    update((s) => ({ ...s, viewAsMember: on }));
-  },
-
-  /** Volta os dados de exemplo (só no modo demo). */
+  setMyStatus: (scheduleId: string, status: SlotStatus) => run("setMyStatus", { scheduleId, status }),
+  toggleRehearsed: (scheduleId: string, songId: string) => run("toggleRehearsed", { scheduleId, songId }),
+  sendMessage: (channel: string, text: string) => run("sendMessage", { channel, text }),
+  markRead: (channel: string) => setLocal({ readAt: { ...local.readAt, [channel]: Date.now() } }),
+  congratulate: (personId: string) => run("congratulate", { personId }),
+  requestSwap: (scheduleId: string) => run("requestSwap", { scheduleId }),
+  assignSlot: (date: string, fnId: string, personId: string) => run("assignSlot", { date, fnId, personId }),
+  clearSlot: (scheduleId: string, slotId: string) => run("clearSlot", { scheduleId, slotId }),
+  toggleUnavailable: (date: string) => run("toggleUnavailable", { date }),
+  setPerMonth: (n: number) => run("setPerMonth", { n }),
+  addRole: (name: string) => run("addRole", { name }),
+  removeRole: (name: string) => run("removeRole", { name }),
+  setMural: (text: string) => run("setMural", { text }),
+  setViewAsMember: (on: boolean) => setLocal({ viewAsMember: on }),
   resetDemo() {
-    commit(makeSeed());
+    local = { readAt: {}, viewAsMember: false };
+    localStorage.setItem(LOCAL, JSON.stringify(local));
+    localStorage.removeItem(KEY);
+    setBase(loadDemo());
+  },
+};
+
+/* ---------------------------------------------------------------- arquivos de áudio */
+
+function idb(): Promise<IDBDatabase> {
+  return new Promise((ok, err) => {
+    const r = indexedDB.open("banda-base-audio", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("files");
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => err(r.error);
+  });
+}
+
+const CHUNK = 8 * 1024 * 1024;
+
+export const files = {
+  /** Guarda um arquivo. No servidor, envia em pedaços de 8 MB (retoma de onde parou). */
+  async put(id: string, blob: Blob, onProgress?: (sent: number) => void) {
+    if (MODE === "demo") {
+      const d = await idb();
+      await new Promise<void>((ok, err) => {
+        const tx = d.transaction("files", "readwrite");
+        tx.objectStore("files").put(blob, id);
+        tx.oncomplete = () => ok();
+        tx.onerror = () => err(tx.error);
+      });
+      onProgress?.(blob.size);
+      return;
+    }
+    const head = await fetch(`${API}/api/files/${id}/size`, { headers: headers() }).then((r) => r.json()).catch(() => ({ size: 0 }));
+    let offset = Number(head.size) || 0;
+    while (offset < blob.size) {
+      const part = blob.slice(offset, offset + CHUNK);
+      let tries = 0;
+      for (;;) {
+        const res = await fetch(`${API}/api/files/${id}?offset=${offset}&total=${blob.size}`, { method: "PUT", headers: { ...headers(), "content-type": "application/octet-stream" }, body: part }).catch(() => null);
+        if (res?.ok) break;
+        if (res && res.status < 500 && res.status !== 409) throw new Error((await res.json().catch(() => ({}))).error || "Falha ao enviar.");
+        if (++tries > 4) throw new Error("A conexão caiu. Tente de novo: o envio continua de onde parou.");
+        await new Promise((r) => setTimeout(r, 1000 * tries));
+        const h = await fetch(`${API}/api/files/${id}/size`, { headers: headers() }).then((r) => r.json()).catch(() => ({ size: offset }));
+        offset = Number(h.size) || offset;
+      }
+      offset += part.size;
+      onProgress?.(offset);
+    }
+  },
+  async get(id: string): Promise<Blob | null> {
+    if (MODE === "demo") {
+      const d = await idb();
+      return new Promise((ok) => {
+        const r = d.transaction("files").objectStore("files").get(id);
+        r.onsuccess = () => ok((r.result as Blob) ?? null);
+        r.onerror = () => ok(null);
+      });
+    }
+    const res = await fetch(`${API}/api/files/${id}`, { headers: headers() });
+    return res.ok ? res.blob() : null;
   },
 };
