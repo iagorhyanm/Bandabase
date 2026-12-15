@@ -12,6 +12,7 @@ const person = (p: Partial<Person> & Pick<Person, "id" | "name" | "initials" | "
   perMonth: 2,
   unavailable: [],
   perms: [],
+  joined: "2026-11",
   ...p,
 });
 
@@ -89,8 +90,8 @@ export function makeSeed(today = new Date()): DbState {
       id: "firmes", title: "Firmes na Base", artist: "Base Jovem", key: "G", originalKey: "A", bpm: 76, moment: "Abertura", leads: ["AC"],
       parts: buildParts(["intro", "verso", "refrao", "verso", "refrao", "ponte", "refrao", "instrumental", "final"]),
       youtube: "https://youtube.com/", spotify: "https://open.spotify.com/", chords: "https://example.com/cifra.pdf",
-      note: "Entrada só violão e voz. A bateria entra no primeiro refrão.",
-      lyrics: "Quando o sábado amanhece\na gente volta pra casa\ncada história, cada prece\ncabe aqui na mesma sala\n\nFirmes na Base, firmes na Palavra\num só caminho, uma só esperança\n\nAbre o livro, ergue a voz\no que Ele fez, faz em nós",
+      note: "Na ponte, só violão e voz. A banda volta forte no último refrão.",
+      lyrics: "[Verso 1]\nQuando o sábado amanhece\na gente volta pra casa\ncada história, cada prece\ncabe aqui na mesma sala\n\n[Refrão]\nFirmes na Base, firmes na Palavra\num só caminho, uma só esperança\n\n[Ponte]\nAbre o livro, ergue a voz\no que Ele fez, faz em nós",
       timesPlayed: 6, lastPlayed: isoDate(addDays(today, -10)), hasMultitrack: true, cover: "#8BE36E",
     }),
     song({ id: "abertura", title: "[Louvor de abertura]", key: "D", bpm: 120, leads: ["PE"], timesPlayed: 9, lastPlayed: isoDate(addDays(today, -3)), hasMultitrack: true, cover: "#4FD1C5", moment: "Abertura" }),
@@ -111,7 +112,7 @@ export function makeSeed(today = new Date()): DbState {
 
   const schedules: Schedule[] = [
     {
-      id: "sab1", kind: "culto", title: "Classe de sábado", date: isoDate(sat1), time: "8h30", place: "Templo", outfit: "Bege e preto",
+      id: "sab1", kind: "culto", title: "Classe de sábado", date: isoDate(sat1), time: "8h30", endTime: "10h", place: "Templo", outfit: { label: "bege e preto", colors: ["#EADBC0", "#0B0E14"] },
       songs: [
         { songId: "firmes", key: "G", singer: "Ana Clara" },
         { songId: "abertura", key: "D", singer: "Pedro" },
@@ -119,33 +120,33 @@ export function makeSeed(today = new Date()): DbState {
         { songId: "oracao", key: "E", singer: "Ju" },
       ],
       slots: [
-        { id: "s1", group: "louvor", role: "Ministra", personId: "AC", status: "confirmado" },
-        { id: "s2", group: "louvor", role: "Backing vocal", personId: "JU", status: "confirmado" },
-        { id: "s3", group: "louvor", role: "Backing vocal", personId: "PE", status: "pendente" },
-        { id: "s4", group: "musicos", role: "Violão", personId: "IA", status: "pendente" },
-        { id: "s5", group: "musicos", role: "Baixo", personId: "LM", status: "confirmado" },
-        { id: "s6", group: "musicos", role: "Bateria", personId: "RA", status: "nao" },
-        { id: "s7", group: "tecnica", role: "Projeção · Base Lyrics", personId: "BI", status: "confirmado" },
+        { id: "s1", group: "louvor", fn: "ministro", role: "Ministra", personId: "AC", status: "confirmado" },
+        { id: "s2", group: "louvor", fn: "backing", role: "Backing vocal", personId: "JU", status: "confirmado" },
+        { id: "s3", group: "louvor", fn: "backing", role: "Backing vocal", personId: "PE", status: "pendente" },
+        { id: "s4", group: "musicos", fn: "violao", role: "Violão", personId: "IA", status: "pendente" },
+        { id: "s5", group: "musicos", fn: "baixo", role: "Baixo", personId: "LM", status: "confirmado" },
+        { id: "s6", group: "musicos", fn: "bateria", role: "Bateria", personId: "RA", status: "nao" },
+        { id: "s7", group: "tecnica", fn: "projecao", role: "Projeção · Base Lyrics", personId: "BI", status: "confirmado" },
       ],
       script,
       playlist: "https://youtube.com/playlist",
     },
     {
-      id: "ensaio1", kind: "ensaio", title: "Ensaio geral", date: isoDate(fri), time: "19h", place: "Sala 2", outfit: "",
+      id: "ensaio1", kind: "ensaio", title: "Ensaio geral", date: isoDate(fri), time: "19h", endTime: "21h", place: "Sala 2", outfit: null,
       songs: [], script: [], playlist: "",
       slots: [
-        { id: "e1", group: "louvor", role: "Ministra", personId: "AC", status: "confirmado" },
-        { id: "e2", group: "louvor", role: "Backing vocal", personId: "PE", status: "confirmado" },
-        { id: "e3", group: "musicos", role: "Violão", personId: "IA", status: "confirmado" },
+        { id: "e1", group: "louvor", fn: "ministro", role: "Ministra", personId: "AC", status: "confirmado" },
+        { id: "e2", group: "louvor", fn: "backing", role: "Backing vocal", personId: "PE", status: "confirmado" },
+        { id: "e3", group: "musicos", fn: "violao", role: "Violão", personId: "IA", status: "confirmado" },
       ],
     },
     {
-      id: "sab2", kind: "culto", title: "Classe de sábado", date: isoDate(sat2), time: "8h30", place: "Templo", outfit: "",
+      id: "sab2", kind: "culto", title: "Classe de sábado", date: isoDate(sat2), time: "8h30", endTime: "10h", place: "Templo", outfit: null,
       songs: [], script, playlist: "",
       slots: [
-        { id: "t1", group: "musicos", role: "Bateria", personId: "RA", status: "pendente" },
-        { id: "t2", group: "musicos", role: "Baixo", personId: "LM", status: "pendente" },
-        { id: "t3", group: "tecnica", role: "Projeção", personId: "BI", status: "pendente" },
+        { id: "t1", group: "musicos", fn: "bateria", role: "Bateria", personId: "RA", status: "pendente" },
+        { id: "t2", group: "musicos", fn: "baixo", role: "Baixo", personId: "LM", status: "pendente" },
+        { id: "t3", group: "tecnica", fn: "projecao", role: "Projeção", personId: "BI", status: "pendente" },
       ],
     },
   ];
@@ -153,14 +154,14 @@ export function makeSeed(today = new Date()): DbState {
   const virada = new Date(year, 11, 31);
   if (virada > today) {
     schedules.push({
-      id: "virada", kind: "evento", title: "Virada da Base", date: isoDate(virada), time: "21h", place: "Salão", outfit: "",
+      id: "virada", kind: "evento", title: "Virada da Base", date: isoDate(virada), time: "21h", endTime: "", place: "Salão", outfit: null,
       songs: [], script: [], playlist: "",
       slots: [
-        { id: "v1", group: "louvor", role: "Ministra", personId: "AC", status: "confirmado" },
-        { id: "v2", group: "louvor", role: "Backing vocal", personId: "JU", status: "confirmado" },
-        { id: "v3", group: "musicos", role: "Bateria", personId: "RA", status: "confirmado" },
-        { id: "v4", group: "musicos", role: "Backing", personId: "PE", status: "confirmado" },
-        { id: "v5", group: "tecnica", role: "Som", personId: "IA", status: "confirmado" },
+        { id: "v1", group: "louvor", fn: "ministro", role: "Ministra", personId: "AC", status: "confirmado" },
+        { id: "v2", group: "louvor", fn: "backing", role: "Backing vocal", personId: "JU", status: "confirmado" },
+        { id: "v3", group: "musicos", fn: "bateria", role: "Bateria", personId: "RA", status: "confirmado" },
+        { id: "v4", group: "musicos", fn: "backing", role: "Backing", personId: "PE", status: "confirmado" },
+        { id: "v5", group: "tecnica", fn: "som", role: "Som", personId: "IA", status: "confirmado" },
       ],
     });
   }
@@ -171,8 +172,20 @@ export function makeSeed(today = new Date()): DbState {
   const msg = (channel: string, personId: string, text: string, time: number, i: number) => ({ id: `m-${channel}-${i}`, channel, personId, text, at: time });
 
   return {
-    version: 1,
-    band: { id: "banda-base", name: "Banda Base", inviteCode: "BB-4821", plan: { name: "Grátis", people: people.length, maxPeople: 8, usedGB: 3.2, maxGB: 5 } },
+    version: 2,
+    band: { id: "banda-base", name: "Banda Base", inviteCode: "BB-4821", plan: { name: "Grátis", maxPeople: 8, usedGB: 3.2, maxGB: 5 },
+      functions: [
+        { id: "ministro", name: "Ministro(a)", group: "louvor" },
+        { id: "backing", name: "Backing", group: "louvor" },
+        { id: "violao", name: "Violão", group: "musicos" },
+        { id: "guitarra", name: "Guitarra", group: "musicos" },
+        { id: "baixo", name: "Baixo", group: "musicos" },
+        { id: "teclado", name: "Teclado", group: "musicos" },
+        { id: "bateria", name: "Bateria", group: "musicos" },
+        { id: "projecao", name: "Projeção", group: "tecnica" },
+        { id: "som", name: "Som", group: "tecnica" },
+      ],
+    },
     meId: "IA",
     viewAsMember: false,
     people,
@@ -195,6 +208,7 @@ export function makeSeed(today = new Date()): DbState {
       msg("sab1", "BI", "Já carreguei a letra no Base Lyrics", Math.min(at(9, 10), t0 - 300 * min), 1),
       msg("sab1", "AC", "Valeu Bia! Coloca o fundo verde", Math.min(at(9, 12), t0 - 298 * min), 2),
       msg("sab1", "IA", "Combinado. Roupa bege e preto, hein", Math.min(at(9, 15), t0 - 295 * min), 3),
+      msg("sab1", "RA", "Não consigo nesse sábado, pedi troca", Math.min(at(9, 30), t0 - 280 * min), 4),
     ],
     posts: [{ id: "mural1", text: "Ensaio geral sexta, 19h, na sala 2", personId: "IA", at: t0 - 24 * 60 * min }],
     readAt: { banda: Math.min(at(14, 8), t0 - 34 * min), sab1: t0 },

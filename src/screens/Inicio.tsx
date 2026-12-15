@@ -4,7 +4,8 @@
  */
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, CalendarX2, Check, ChevronRight, Gift, Plus, ShieldCheck, X } from "lucide-react";
+import { CalendarX2, Check, ChevronRight, Gift, Plus, ShieldCheck, X } from "lucide-react";
+import { BellButton } from "../components/ui";
 import { BarsIcon, Logo } from "../components/Logo";
 import { Avatar, Faces } from "../components/Avatar";
 import { db, useDb } from "../data/store";
@@ -160,19 +161,6 @@ function InicioWide({ s, next, wide }: { s: DbState; next?: Schedule; wide: bool
 }
 
 /* ---------------------------------------------------------------- peças */
-
-function BellButton({ count, size = 44 }: { count: number; size?: number }) {
-  return (
-    <Link to="/conversa" className="icon-btn pr" style={{ width: size, height: size }} aria-label={count ? `Avisos, ${count} ${count === 1 ? "novo" : "novos"}` : "Avisos"}>
-      <Bell size={20} aria-hidden="true" />
-      {count > 0 && (
-        <span className="count" aria-hidden="true">
-          {count}
-        </span>
-      )}
-    </Link>
-  );
-}
 
 function NoSchedule() {
   return (

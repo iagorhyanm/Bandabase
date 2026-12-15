@@ -1,6 +1,6 @@
 /** Leituras derivadas do estado, usadas por várias telas. */
 import type { DbState, Person, Schedule, Song } from "./types";
-import { isoDate } from "../utils/dates";
+import { isoDate, shortDay } from "../utils/dates";
 
 export const me = (s: DbState): Person => s.people.find((p) => p.id === s.meId) ?? s.people[0];
 
@@ -52,3 +52,24 @@ export const unread = (s: DbState, channel?: string): number =>
 
 /** O mural fixado mais recente. */
 export const pinnedPost = (s: DbState) => [...s.posts].sort((a, b) => b.at - a.at)[0];
+
+/** Pode montar e mexer nas escalas: líder, coordenador(a) ou quem tem o acesso "Escalas". */
+export const canEditSchedules = (s: DbState): boolean => canAdmin(s) || (!s.viewAsMember && me(s).perms.includes("escalas"));
+
+/** Pode mexer nas músicas e no repertório. */
+export const canEditSongs = (s: DbState): boolean => canAdmin(s) || (!s.viewAsMember && me(s).perms.includes("musicas"));
+
+/** Conversas que eu vejo: a da banda toda e a de cada escala em que estou. */
+export const myChannels = (s: DbState, today = new Date()): { id: string; label: string; schedule?: Schedule }[] => [
+  { id: "banda", label: "Banda toda" },
+  ...upcoming(s, today)
+    .filter((sc) => sc.slots.some((sl) => sl.personId === s.meId))
+    .map((sc) => ({ id: sc.id, label: `${sc.kind === "ensaio" ? "Ensaio" : "Escala"} · ${shortDay(sc.date).replace(/ \w+$/, "")}`, schedule: sc })),
+];
+
+export const KIND_LABEL = { culto: "CULTO", ensaio: "ENSAIO", evento: "EVENTO" } as const;
+export const KIND_COLOR = { culto: "var(--accent)", ensaio: "var(--teal)", evento: "var(--lilac)" } as const;
+export const STATUS_LABEL = { confirmado: "confirmado", pendente: "pendente", nao: "não pode" } as const;
+export const STATUS_COLOR = { confirmado: "var(--teal)", pendente: "var(--accent)", nao: "var(--coral)" } as const;
+export const GROUP_LABEL = { louvor: "LOUVOR", musicos: "MÚSICOS", tecnica: "TÉCNICA E MÍDIA" } as const;
+export const GROUP_COLOR = { louvor: "var(--teal)", musicos: "var(--accent)", tecnica: "var(--lilac)" } as const;

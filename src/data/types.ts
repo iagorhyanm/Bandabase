@@ -19,6 +19,8 @@ export type Person = {
   unavailable: string[];
   /** Acessos extras dados pelo líder. */
   perms: Perm[];
+  /** "AAAA-MM": desde quando está na banda. */
+  joined: string;
 };
 
 export type Perm = "escalas" | "musicas" | "audio";
@@ -61,9 +63,15 @@ export type Song = {
 export type SlotStatus = "confirmado" | "pendente" | "nao";
 export type TeamGroup = "louvor" | "musicos" | "tecnica";
 
+/** Uma função da banda (Violão, Projeção...). */
+export type BandFunction = { id: string; name: string; group: TeamGroup };
+
 export type Slot = {
   id: string;
+  /** id da função (BandFunction) */
+  fn: string;
   group: TeamGroup;
+  /** Como aparece na escala: "Ministra", "Projeção · Base Lyrics" */
   role: string;
   personId: string;
   status: SlotStatus;
@@ -79,8 +87,10 @@ export type Schedule = {
   date: string;
   /** "8h30" */
   time: string;
+  /** "10h" (opcional) */
+  endTime: string;
   place: string;
-  outfit: string;
+  outfit: { label: string; colors: string[] } | null;
   songs: { songId: string; key: string; singer: string }[];
   slots: Slot[];
   script: { time: string; title: string; who: string }[];
@@ -95,7 +105,8 @@ export type Band = {
   id: string;
   name: string;
   inviteCode: string;
-  plan: { name: string; people: number; maxPeople: number; usedGB: number; maxGB: number };
+  plan: { name: string; maxPeople: number; usedGB: number; maxGB: number };
+  functions: BandFunction[];
 };
 
 export type DbState = {

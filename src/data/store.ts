@@ -4,18 +4,18 @@
  * Modo servidor: entra na etapa 7 (mesma interface, dados vindos de api-banda).
  */
 import { useSyncExternalStore } from "react";
-import type { DbState, SlotStatus } from "./types";
+import type { DbState, Schedule, SlotStatus } from "./types";
 import { makeSeed } from "./seed";
 
 export const MODE: "demo" | "server" = import.meta.env.VITE_API_URL ? "server" : "demo";
-const KEY = "banda-base:demo:v1";
+const KEY = "banda-base:demo:v2";
 
 function load(): DbState {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw) as DbState;
-      if (s && s.version === 1) return s;
+      if (s && s.version === 2) return s;
     }
   } catch {
     /* começa do zero */
@@ -107,6 +107,75 @@ export const db = {
         messages: [...s.messages, { id: uid(), channel: "banda", personId: s.meId, text: `Parabéns, ${p?.name ?? ""}! Feliz aniversário!`, at: Date.now() }],
       };
     });
+  },
+
+  /** Pede troca: a vaga volta a pendente e a equipe da escala fica sabendo na conversa. */
+  requestSwap(scheduleId: string) {
+    update((s) => {
+      const sc = s.schedules.find((x) => x.id === scheduleId);
+      if (!sc) return s;
+      return {
+        ...s,
+        schedules: s.schedules.map((x) =>
+          x.id !== scheduleId ? x : { ...x, slots: x.slots.map((sl) => (sl.personId === s.meId ? { ...sl, status: "pendente" as const } : sl)) },
+        ),
+        messages: [...s.messages, { id: uid(), channel: scheduleId, personId: s.meId, text: "Não vou conseguir nessa data. Pedi troca: alguém pode ficar no meu lugar?", at: Date.now() }],
+      };
+    });
+  },
+
+  /**
+   * Escala alguém numa função, numa data (Quadro do mês).
+   * Se não houver escala nessa data, cria uma "Classe de sábado" com o horário fixo.
+   */
+  assignSlot(date: string, fnId: string, personId: string) {
+    update((s) => {
+      const fn = s.band.functions.find((f) => f.id === fnId);
+      if (!fn) return s;
+      const slot = { id: uid(), fn: fn.id, group: fn.group, role: fn.name, personId, status: "pendente" as const };
+      const sc = s.schedules.find((x) => x.date === date && x.kind === "culto");
+      if (sc) {
+        return { ...s, schedules: s.schedules.map((x) => (x.id === sc.id ? { ...x, slots: [...x.slots.filter((o) => o.fn !== fnId), slot] } : x)) };
+      }
+      const created: Schedule = {
+        id: uid(), kind: "culto", title: "Classe de sábado", date, time: "8h30", endTime: "10h", place: "Templo", outfit: null,
+        songs: [], slots: [slot], script: [], playlist: "",
+      };
+      return { ...s, schedules: [...s.schedules, created] };
+    });
+  },
+
+  /** Tira alguém de uma função numa data. */
+  clearSlot(scheduleId: string, slotId: string) {
+    update((s) => ({ ...s, schedules: s.schedules.map((x) => (x.id === scheduleId ? { ...x, slots: x.slots.filter((o) => o.id !== slotId) } : x)) }));
+  },
+
+  toggleUnavailable(date: string) {
+    update((s) => ({
+      ...s,
+      people: s.people.map((p) =>
+        p.id !== s.meId ? p : { ...p, unavailable: p.unavailable.includes(date) ? p.unavailable.filter((d) => d !== date) : [...p.unavailable, date].sort() },
+      ),
+    }));
+  },
+
+  setPerMonth(n: number) {
+    update((s) => ({ ...s, people: s.people.map((p) => (p.id === s.meId ? { ...p, perMonth: n } : p)) }));
+  },
+
+  addRole(name: string) {
+    update((s) => ({ ...s, people: s.people.map((p) => (p.id === s.meId && !p.roles.includes(name) ? { ...p, roles: [...p.roles, name] } : p)) }));
+  },
+
+  removeRole(name: string) {
+    update((s) => ({ ...s, people: s.people.map((p) => (p.id === s.meId ? { ...p, roles: p.roles.filter((r) => r !== name) } : p)) }));
+  },
+
+  /** Troca o recado fixado no mural. */
+  setMural(text: string) {
+    const t = text.trim();
+    if (!t) return;
+    update((s) => ({ ...s, posts: [{ id: uid(), text: t.slice(0, 280), personId: s.meId, at: Date.now() }] }));
   },
 
   setViewAsMember(on: boolean) {

@@ -3,7 +3,7 @@
 App da banda da Base Jovem. Tudo na **Hostinger**, no mesmo modelo do app da Base Jovem (repositório `Base-`). **Sem Supabase.**
 
 ## Hospedagem
-- **App:** `banda.bylab21.com` (site Vite, saída `dist`, variável `VITE_API_URL`).
+- **App:** `banda.bylab21.com` (confirmado) (site Vite, saída `dist`, variável `VITE_API_URL`).
 - **Servidor:** `api-banda.bylab21.com` (site Node.js, entrada `server/index.js`, sem framework).
 - **Banco:** o MySQL da Base Jovem. O servidor da banda só **lê** as contas (`devices`) e as sessões (`sessions`) da Base, e guarda os dados da banda nas próprias tabelas `banda_*`. Assim a conta é a mesma nos dois apps.
 - **Login:** o servidor da banda repassa o e-mail e a senha para `api-base.bylab21.com/api/rpc/login` e devolve a sessão. Não precisa mexer no servidor da Base.

@@ -19,7 +19,7 @@ export function Faces({ people, size = 32, max = 6, label }: { people: Person[];
   return (
     <span className="faces" role="img" aria-label={label ?? people.map((p) => p.name).join(", ")}>
       {shown.map((p, i) => (
-        <span key={p.id} style={{ marginLeft: i ? -8 : 0, display: "inline-flex" }}>
+        <span key={p.id} style={{ marginLeft: i ? -Math.round(size * 0.22) : 0, display: "inline-flex" }}>
           <Avatar p={p} size={size} />
         </span>
       ))}
