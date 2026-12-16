@@ -84,6 +84,8 @@ export type Track = {
   /** Gravação "Minha voz": de quem é e se o líder liberou para a banda. */
   by?: string;
   approved?: boolean;
+  /** De onde veio: zip carregado ou separação com IA. */
+  source?: "zip" | "ai_split";
 };
 
 export type SlotStatus = "confirmado" | "pendente" | "nao";

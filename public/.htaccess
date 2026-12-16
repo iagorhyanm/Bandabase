@@ -7,3 +7,15 @@
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . /index.html [L]
 </IfModule>
+
+# IA do "Separar faixas": tipos certos e cache longo para o .wasm
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType text/javascript .mjs
+  AddType application/octet-stream .onnx
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(wasm|onnx)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

@@ -9,6 +9,7 @@ import { Eu } from "./screens/Eu";
 import { NovaMusica } from "./screens/NovaMusica";
 import { Multitrack } from "./screens/Multitrack";
 import { Estudio } from "./screens/Estudio";
+import { Separar } from "./screens/Separar";
 import { NovaEscala } from "./screens/NovaEscala";
 import { Admin } from "./screens/Admin";
 
@@ -26,6 +27,7 @@ export function App() {
           <Route path="musicas/:id" element={<Musicas />} />
           <Route path="musicas/:id/multitrack" element={<Multitrack />} />
           <Route path="multitrack" element={<Multitrack />} />
+          <Route path="estudio/:id/separar" element={<Separar />} />
           <Route path="estudio/:id?" element={<Estudio />} />
           <Route path="conversa/:canal?" element={<Conversa />} />
           <Route path="admin" element={<Admin />} />

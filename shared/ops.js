@@ -154,11 +154,12 @@ export const OPS = {
   saveTracks: { need: "audio", run: (s, m, { songId, tracks, peaks, durationMs, key, bpm, announce }) => {
     const song = s.songs.find((x) => x.id === songId);
     if (!song) fail(404, "Música não encontrada.");
+    if (tracks.some((t) => t.source === "ai_split") && !can(s, m, "admin")) fail(403, "Só líderes podem separar faixas.");
     const kept = s.tracks.filter((t) => t.songId !== songId || t.by);
     const list = tracks.map((t, i) => ({ ...t, songId, order: i }));
     let next = {
       ...s, tracks: [...kept, ...list],
-      songs: s.songs.map((x) => (x.id === songId ? { ...x, hasMultitrack: list.length > 0, peaks: peaks ?? x.peaks, durationMs: durationMs ?? x.durationMs, key: x.key || key || x.key, bpm: bpm || x.bpm } : x)),
+      songs: s.songs.map((x) => (x.id === songId ? { ...x, hasMultitrack: list.length > 0, peaks: peaks ?? x.peaks, durationMs: durationMs ?? x.durationMs, key: x.key || key || x.key, bpm: x.bpm || bpm || 0 } : x)),
     };
     const bytes = next.tracks.reduce((n, t) => n + (t.bytes || 0), 0);
     next = { ...next, band: { ...next.band, plan: { ...next.band.plan, usedGB: Math.round((bytes / 1e9) * 10) / 10 } } };

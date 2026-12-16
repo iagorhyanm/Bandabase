@@ -8,7 +8,12 @@ export function Entrar() {
   const { status, error } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(() => {
+    // link de convite: banda.bylab21.com/?convite=BB-1234 (guardado até a pessoa entrar)
+    const c = new URLSearchParams(location.search).get("convite");
+    if (c) sessionStorage.setItem("banda-convite", c.toUpperCase());
+    return sessionStorage.getItem("banda-convite") ?? "";
+  });
   const [busy, setBusy] = useState(false);
   const go = async (fn: () => Promise<void>) => {
     setBusy(true);

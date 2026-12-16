@@ -10,9 +10,12 @@
     "server": "node server/index.js"
   },
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "demucs-web": "^1.0.2",
     "fflate": "^0.8.4",
     "lucide-react": "^0.468.0",
     "mysql2": "^3.27.0",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.0",

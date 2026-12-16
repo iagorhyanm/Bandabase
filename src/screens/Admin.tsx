@@ -35,6 +35,15 @@ export function Admin() {
       </Section>
 
       <People />
+      <Section title="Permissões por papel">
+        {[["Montar escalas", true, true, false], ["Editar músicas", true, true, false], ["Carregar multitrack", true, true, false], ["Separar faixas com IA", true, true, false], ["Administrar a banda", true, true, false]].map(([l, a, b, c]) => (
+          <div key={l as string} className="row small" style={{ gap: 8 }}>
+            <span className="grow">{l as string}</span>
+            {[["Líder", a], ["Coord.", b], ["Membro", c]].map(([n, v]) => <span key={n as string} style={{ width: 64, textAlign: "center", color: v ? "var(--accent)" : "var(--muted)" }}>{v ? "✓" : "—"} {n as string}</span>)}
+          </div>
+        ))}
+        <p className="muted small">Pra dar um acesso a um membro, ligue Escalas, Músicas ou Áudio na pessoa acima. Separar com IA é sempre só de Líder e Coordenação.</p>
+      </Section>
       <Functions initial={db.band.functions} />
       <Agenda />
 

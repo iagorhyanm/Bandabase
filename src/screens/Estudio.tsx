@@ -1,11 +1,11 @@
 /* Etapa 5: Estúdio. Toca a multitrack com mute/solo, volume, loop por parte, andamento e tom, modo fone e "Minha voz". */
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Headphones, Mic, Pause, Play, Repeat, Square, Upload, Wand2 } from "lucide-react";
+import { Headphones, Mic, Pause, Play, Repeat, Square, Split, Upload, Wand2 } from "lucide-react";
 import { BackHeader, Sheet, Switch } from "../components/ui";
 import { Avatar } from "../components/Avatar";
 import { files, run, useDb } from "../data/store";
-import { canEditSongs, personById, songById } from "../data/selectors";
+import { canAdmin, canEditSongs, personById, songById } from "../data/selectors";
 import { decodeInfo, INSTRUMENT_COLOR } from "../multitrack/detect";
 import { demoStems, Engine } from "../studio/engine";
 import type { Instrument, Track } from "../data/types";
@@ -204,6 +204,7 @@ function Studio({ songId }: { songId: string }) {
         <div className="card stack">
           <b>Essa música ainda não tem faixas.</b>
           <Link className="btn btn-accent pr" to={`/musicas/${songId}/multitrack`}><Upload size={18} /> Carregar .zip</Link>
+          {canAdmin(db) && <Link className="btn btn-gradient pr" to={`/estudio/${songId}/separar`}><Split size={18} /> Separar um áudio com IA</Link>}
           <button className="btn btn-soft pr" onClick={genDemo}><Wand2 size={18} /> Gerar faixas de exemplo</button>
         </div>
       )}
@@ -262,6 +263,7 @@ function Studio({ songId }: { songId: string }) {
       <BackHeader eyebrow="ESTÚDIO · MULTITRACK" title={song.title} fallback={`/musicas/${songId}`} />
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         {audioEditor && <Link className="btn btn-soft btn-sm pr" to={`/musicas/${songId}/multitrack`}><Upload size={16} /> Carregar .zip</Link>}
+        {canAdmin(db) && <Link className="btn btn-soft btn-sm pr" to={`/estudio/${songId}/separar`}><Split size={16} /> Separar faixas <span className="mini-tag" style={{ background: "rgba(255,181,71,.15)", color: "#FFB547" }}>LÍDER</span></Link>}
         <button className="btn btn-soft btn-sm pr" onClick={() => setSheet(true)}>Tom e andamento</button>
         <button className="btn btn-soft btn-sm pr" style={{ color: "var(--coral)" }} disabled={state !== "ready"} onClick={record}>
           {rec ? <><Square size={16} /> Parar gravação</> : <><Mic size={16} /> Gravar minha voz</>}
@@ -288,7 +290,7 @@ function Studio({ songId }: { songId: string }) {
   );
 }
 
-function Wave({ full, peaks, color, dim, at, onSeek }: { full: boolean; peaks?: number[]; color: string; dim: boolean; at: number; onSeek: (f: number) => void }) {
+export function Wave({ full, peaks, color, dim, at, onSeek }: { full: boolean; peaks?: number[]; color: string; dim: boolean; at: number; onSeek: (f: number) => void }) {
   if (!peaks) return <span className="grow" />;
   return (
     <div className="grow" aria-hidden onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); onSeek((e.clientX - r.left) / r.width); }}

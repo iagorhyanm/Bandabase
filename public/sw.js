@@ -2,7 +2,7 @@
    Páginas: rede primeiro, com o index.html guardado para abrir sem internet.
    Arquivos do build (/assets/...), fontes e ícones: cache primeiro.
    O servidor (/api) nunca passa pelo cache. */
-const CACHE = "banda-base-v1";
+const CACHE = "banda-base-v2";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -11,7 +11,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== "banda-ia").map((k) => caches.delete(k)))).then(() => self.clients.claim()),
   );
 });
 
