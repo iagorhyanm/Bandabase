@@ -24,7 +24,10 @@ export function Estudio() {
     return (
       <div className="stack">
         <BackHeader eyebrow="ESTÚDIO · MULTITRACK" title="Escolha a música" fallback="/musicas" />
-        {list.length === 0 && <p className="muted">Nenhuma música tem multitrack ainda.</p>}
+        {canAdmin(db) && (
+          <Link className="btn btn-gradient pr" to="/separar" style={{ height: 52 }}><Split size={18} /> Separar faixas com IA <span className="mini-tag" style={{ background: "rgba(0,0,0,.15)" }}>LÍDER</span></Link>
+        )}
+        {list.length === 0 && <p className="muted">Nenhuma música tem multitrack ainda. Carregue um .zip{canAdmin(db) ? " ou separe um áudio com IA" : ""}.</p>}
         {list.map((s) => <button key={s.id} className="list-card pr" onClick={() => nav(`/estudio/${s.id}`)}><b>{s.title}</b><span className="muted small">{s.artist}</span></button>)}
         <Link className="btn btn-accent pr" to="/multitrack"><Upload size={18} /> Carregar .zip</Link>
       </div>

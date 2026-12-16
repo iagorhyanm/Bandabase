@@ -28,6 +28,7 @@ export function App() {
           <Route path="musicas/:id/multitrack" element={<Multitrack />} />
           <Route path="multitrack" element={<Multitrack />} />
           <Route path="estudio/:id/separar" element={<Separar />} />
+          <Route path="separar" element={<Separar />} />
           <Route path="estudio/:id?" element={<Estudio />} />
           <Route path="conversa/:canal?" element={<Conversa />} />
           <Route path="admin" element={<Admin />} />

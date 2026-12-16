@@ -5,10 +5,10 @@
  */
 import { useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { AudioLines, ChevronRight, FolderUp, Music2, Play, Plus, Search, Sheet as SheetIcon, Upload } from "lucide-react";
+import { AudioLines, ChevronRight, FolderUp, Music2, Play, Plus, Search, Sheet as SheetIcon, Split, Upload } from "lucide-react";
 import { BackHeader, BellButton, Tabs, TopBar } from "../components/ui";
 import { useDb } from "../data/store";
-import { canEditSongs, me, personById, unread, upcoming } from "../data/selectors";
+import { canAdmin, canEditSongs, me, personById, unread, upcoming } from "../data/selectors";
 import { keyLabel, lyricBlocks, PART_COLOR } from "../data/music";
 import type { DbState, Song } from "../data/types";
 import { DOW_LONG, MONTH_SHORT, parseIso, daysUntil, isoDate } from "../utils/dates";
@@ -343,6 +343,11 @@ function Ficha({ s, song }: { s: DbState; song: Song }) {
           Ouvir com multitrack
         </Link>
       )}
+      {canAdmin(s) && (
+        <Link to={`/estudio/${song.id}/separar`} className="btn btn-soft pr st" style={{ height: 48, borderRadius: 18 }}>
+          <Split size={16} aria-hidden="true" /> Separar faixas com IA
+        </Link>
+      )}
       {canUpload(s) && (
         <Link to={`/musicas/${song.id}/multitrack`} className="btn pr st" style={{ height: 48, borderRadius: 18, border: "1.5px dashed var(--accent)", color: "var(--accent)", fontSize: 14 }}>
           <Upload size={16} aria-hidden="true" />
@@ -390,6 +395,11 @@ function SongPanel({ s, song }: { s: DbState; song: Song }) {
               <Link to={`/estudio/${song.id}`} className="btn btn-accent pr" style={{ height: 44, borderRadius: 14, fontSize: 13 }}>
                 <Play size={14} fill="currentColor" aria-hidden="true" />
                 Ouvir com multitrack
+              </Link>
+            )}
+            {canAdmin(s) && (
+              <Link to={`/estudio/${song.id}/separar`} className="btn btn-soft pr" style={{ height: 44, borderRadius: 14, fontSize: 13 }}>
+                <Split size={14} aria-hidden="true" /> Separar com IA
               </Link>
             )}
             {canUpload(s) && (

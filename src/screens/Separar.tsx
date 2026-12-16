@@ -43,7 +43,7 @@ export function Separar() {
       </div>
     );
   }
-  return <Flow key={id} songId={id ?? db.songs[0]?.id ?? ""} />;
+  return <Flow key={id ?? "escolher"} songId={id ?? ""} />;
 }
 
 function Flow({ songId }: { songId: string }) {
@@ -76,7 +76,7 @@ function Flow({ songId }: { songId: string }) {
 
   useEffect(() => () => { worker.current?.terminate(); void wake.current?.release(); }, []);
 
-  if (!song) return <div className="stack"><BackHeader eyebrow="ESTÚDIO · SEPARAR FAIXAS" title="Escolha a música" fallback="/estudio" />{db.songs.map((s) => <button key={s.id} className="list-card pr" onClick={() => nav(`/estudio/${s.id}/separar`)}>{s.title}</button>)}</div>;
+  if (!song) return <div className="stack"><BackHeader eyebrow="ESTÚDIO · SEPARAR FAIXAS" title="Escolha a música" fallback="/estudio" /><p className="muted">Pra qual música é o áudio?</p>{db.songs.map((s) => <button key={s.id} className="list-card pr" onClick={() => nav(`/estudio/${s.id}/separar`)}><b>{s.title}</b><span className="muted small">{s.artist}</span></button>)}<Link className="btn btn-soft pr" to="/musicas/nova">+ Nova música</Link></div>;
 
   const pick = (f: File | undefined) => {
     if (!f) return;
