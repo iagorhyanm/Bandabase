@@ -1,40 +1,7 @@
 /** Peças repetidas entre as telas. */
 import { useEffect, useRef, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Bell, ChevronLeft, ChevronRight, ShieldCheck, X } from "lucide-react";
-import { Logo } from "./Logo";
-import { useDb } from "../data/store";
-import { canAdmin, unread } from "../data/selectors";
-
-/** Topo das telas principais no celular: logo, escudo de Administrar e avisos. */
-export function TopBar() {
-  const s = useDb();
-  return (
-    <div className="row" style={{ gap: 10 }}>
-      <Logo />
-      <span className="grow" />
-      {canAdmin(s) && (
-        <Link to="/admin" className="icon-btn accent pr" aria-label="Administrar a banda">
-          <ShieldCheck size={20} aria-hidden="true" />
-        </Link>
-      )}
-      <BellButton count={unread(s)} />
-    </div>
-  );
-}
-
-export function BellButton({ count, size = 44 }: { count: number; size?: number }) {
-  return (
-    <Link to="/conversa" className="icon-btn pr" style={{ width: size, height: size }} aria-label={count ? `Avisos, ${count} ${count === 1 ? "novo" : "novos"}` : "Avisos"}>
-      <Bell size={20} aria-hidden="true" />
-      {count > 0 && (
-        <span className="count" aria-hidden="true">
-          {count}
-        </span>
-      )}
-    </Link>
-  );
-}
+import { useNavigate } from "react-router-dom";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 /** Botão de voltar: volta na história ou vai para `fallback` se abriu direto. */
 export function BackButton({ fallback, label = "Voltar" }: { fallback: string; label?: string }) {

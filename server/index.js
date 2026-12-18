@@ -1,39 +1,40 @@
 /**
- * SERVIDOR DO BANDA BASE (Node, sem framework). Roda na Hostinger em api-banda.bylab21.com.
+ * SERVIDOR DO BANDA BASE v2 (Node, sem framework). Roda na Hostinger em api-banda.bylab21.com.
  *
- * Conta: a mesma da Base Jovem. O login é repassado para BASE_API_URL (/api/rpc/login) e
- * cada pedido confere a sessão em /api/rpc/me (com cache curto). Nenhuma senha passa por aqui além do repasse.
+ * Só a coordenação entra (conta da Base Jovem, repassada para BASE_API_URL). A primeira conta vira
+ * diretor(a); as outras pedem acesso e um diretor libera. A banda usa links públicos (/api/l/:token).
  *
  * Variáveis de ambiente:
  *   DB_HOST (127.0.0.1), DB_PORT (3306), DB_USER, DB_PASSWORD, DB_NAME   MySQL da banda
  *   BASE_API_URL     servidor da Base Jovem (padrão https://api-base.bylab21.com)
  *   ALLOWED_ORIGINS  endereços do app (padrão https://banda.bylab21.com)
- *   FILES_DIR        pasta das multitracks (padrão ~/banda-arquivos, fora do public_html)
+ *   FILES_DIR        pasta dos kits (padrão ~/banda-arquivos, fora do public_html)
  *   PORT             a Hostinger define sozinha
  *
  * Rotas:
  *   GET  /api/health
- *   POST /api/login            { email, password } -> { id, token }
- *   GET  /api/state            estado da banda (ou { needJoin })
- *   POST /api/join             { code }
- *   POST /api/op/:op           ações de shared/ops.js
- *   GET  /api/stream           tempo real (SSE): avisa a versão nova
- *   PUT  /api/files/:id?offset=N   envio em pedaços (retomável)
- *   GET  /api/files/:id/size   quanto já chegou
- *   GET  /api/files/:id        o áudio (com Range)
+ *   POST /api/login                 { email, password } -> { id, token, name }
+ *   GET  /api/state                 estado (coordenação) ou { pending }
+ *   POST /api/op/:op                ações de shared/v2.js
+ *   GET  /api/stream                tempo real (SSE): avisa a versão nova
+ *   GET  /api/l/:token              o que um link público mostra
+ *   POST /api/l/:token/:acao        enter | unavailable | answer | going
+ *   PUT  /api/files/:id?offset=N    envio em pedaços, retomável (coordenação)
+ *   GET  /api/files/:id/size        quanto já chegou
+ *   GET  /api/files/:id[?t=token]   o áudio ou PDF (coordenação, ou o link que usa esse arquivo)
  */
 import { createServer } from "node:http";
 import { createReadStream, promises as fs } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import mysql from "mysql2/promise";
-import { runOp, OpError, newPerson, emptyState, can } from "../shared/ops.js";
+import { runOp, OpError, emptyState, isStaff, LINK, linkFiles } from "../shared/v2.js";
 
 const env = process.env;
 const BASE = (env.BASE_API_URL || "https://api-base.bylab21.com").replace(/\/$/, "");
 const ORIGINS = (env.ALLOWED_ORIGINS || "https://banda.bylab21.com,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
 const FILES = env.FILES_DIR || join(homedir(), "banda-arquivos");
-const MAX_FILE = 2 * 1024 * 1024 * 1024;
+const MAX_FILE = 300 * 1024 * 1024;
 
 // Sem "await" no topo: a Hostinger (LiteSpeed) pode carregar este arquivo com require().
 let pool;
@@ -46,6 +47,13 @@ const ready = (async () => {
     id INT NOT NULL PRIMARY KEY, data LONGTEXT NOT NULL, version BIGINT NOT NULL
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
   await fs.mkdir(FILES, { recursive: true });
+  // Versão 2 começa do zero: a coordenação pediu para apagar os dados de teste da versão 1.
+  const cur = await load();
+  if (cur && cur.state.schema !== 2) {
+    await mutate(() => emptyState(null));
+    for (const f of await fs.readdir(FILES)) await fs.rm(join(FILES, f), { force: true, recursive: true });
+    console.log("Banda Base: dados da versão 1 apagados; versão 2 começando vazia.");
+  }
 })();
 ready.catch((e) => console.error("Falha ao abrir o banco:", e.message));
 
@@ -63,6 +71,7 @@ async function mutate(fn) {
     await conn.beginTransaction();
     const cur = await load(conn, true);
     const next = await fn(cur?.state ?? null);
+    if (cur && next === cur.state) { await conn.commit(); return cur.version; }
     const version = (cur?.version ?? 0) + 1;
     if (cur) await conn.query("UPDATE banda_state SET data = ?, version = ? WHERE id = 1", [JSON.stringify(next), version]);
     else await conn.query("INSERT INTO banda_state (id, data, version) VALUES (1, ?, ?)", [JSON.stringify(next), version]);
@@ -74,18 +83,6 @@ async function mutate(fn) {
   } finally {
     conn.release();
   }
-}
-
-/** O que cada pessoa vê: as conversas de escala só de quem está nelas. */
-function viewFor(s, id) {
-  const editor = can(s, id, "schedules");
-  const mine = new Set(s.schedules.filter((sc) => sc.slots.some((x) => x.personId === id)).map((sc) => sc.id));
-  return {
-    ...s,
-    meId: id,
-    messages: s.messages.filter((m) => m.channel === "banda" || editor || mine.has(m.channel)),
-    tracks: s.tracks.filter((t) => !t.by || t.approved || t.by === id || can(s, id, "audio")),
-  };
 }
 
 /* ---------------------------------------------------------------- conta (Base Jovem) */
@@ -115,11 +112,25 @@ async function who(req, url) {
   return acc;
 }
 
-async function member(req, url) {
+/** Só a coordenação passa daqui. */
+async function staff(req, url) {
   const acc = await who(req, url);
   const cur = await load();
-  if (!cur || !cur.state.people.some((p) => p.id === acc.id)) throw new OpError(403, "Você ainda não está na banda.");
+  if (!cur || !isStaff(cur.state, acc.id)) throw new OpError(403, "Só a coordenação da banda entra aqui.");
   return { acc, cur };
+}
+
+/* tentativas erradas dos 4 dígitos (por IP e link) */
+const tries = new Map();
+function guard(req, tk) {
+  const k = `${req.headers["x-forwarded-for"] || req.socket.remoteAddress}:${tk}`;
+  const t = tries.get(k);
+  if (t && t.n >= 8 && t.exp > Date.now()) throw new OpError(429, "Muitas tentativas. Espere 10 minutos.");
+  return () => {
+    const x = tries.get(k);
+    tries.set(k, { n: (x && x.exp > Date.now() ? x.n : 0) + 1, exp: Date.now() + 10 * 60_000 });
+    if (tries.size > 5000) tries.clear();
+  };
 }
 
 /* ---------------------------------------------------------------- http */
@@ -163,7 +174,7 @@ const json = async (req) => {
 };
 
 const fileId = (s) => {
-  if (!/^[a-z0-9]{6,40}$/i.test(s)) throw new OpError(400, "Arquivo inválido.");
+  if (!/^[a-z0-9]{12,40}$/i.test(s)) throw new OpError(400, "Arquivo inválido.");
   return join(FILES, s);
 };
 
@@ -207,53 +218,57 @@ const server = createServer(async (req, res) => {
 
     if (req.method === "GET" && path === "/state") {
       const acc = await who(req, url);
+      const name = acc.nickname || acc.name || "Coordenação";
       let cur = await load();
-      if (!cur) {
-        // Primeiro acesso: quem entra primeiro cria a banda e vira líder.
-        await mutate((s) => s ?? emptyState(newPerson(acc.id, acc.nickname, "lider", 0)));
+      if (!cur || !cur.state.staff?.length) {
+        // Primeiro acesso: quem entra primeiro vira diretor(a).
+        await mutate((s) => (s?.schema === 2 && s.staff.length ? s : { ...(s?.schema === 2 ? s : emptyState(null)), staff: [{ id: acc.id, name, role: "diretor" }] }));
         cur = await load();
       }
-      if (!cur.state.people.some((p) => p.id === acc.id)) return send(res, 200, { needJoin: true, version: cur.version });
-      return send(res, 200, { state: viewFor(cur.state, acc.id), version: cur.version });
-    }
-
-    if (req.method === "POST" && path === "/join") {
-      const acc = await who(req, url);
-      const { code } = await json(req);
-      const version = await mutate((s) => {
-        if (!s) throw new OpError(404, "A banda ainda não foi criada.");
-        if (s.people.some((p) => p.id === acc.id)) return s;
-        if (String(code).trim().toUpperCase() !== s.band.inviteCode) throw new OpError(400, "Código errado. Confira com o líder.");
-        return { ...s, people: [...s.people, newPerson(acc.id, acc.nickname, "membro", s.people.length)] };
-      });
-      return send(res, 200, { version });
+      if (!isStaff(cur.state, acc.id)) {
+        if (!cur.state.requests.some((x) => x.id === acc.id)) await mutate((s) => ({ ...s, requests: [...s.requests, { id: acc.id, name, at: Date.now() }] }));
+        return send(res, 200, { pending: true, name });
+      }
+      return send(res, 200, { state: { ...cur.state, meId: acc.id }, version: cur.version });
     }
 
     if (req.method === "POST" && path.startsWith("/op/")) {
       const acc = await who(req, url);
       const args = await json(req);
       const op = path.slice(4);
-      const version = await mutate((s) => {
-        if (!s || !s.people.some((p) => p.id === acc.id)) throw new OpError(403, "Você ainda não está na banda.");
-        return runOp(s, acc.id, op, args);
-      });
+      const version = await mutate((s) => runOp(s, acc.id, op, args));
       return send(res, 200, { version });
     }
 
-    // "Mandar a letra pro Base Lyrics": cria a música na biblioteca do Base Lyrics (servidor da Base).
-    if (req.method === "POST" && path === "/lyrics") {
-      await member(req, url);
-      const song = await json(req);
-      const id = String(req.headers["x-device-id"] || "");
-      const key = String(req.headers["x-device-key"] || "");
-      const r = await baseRpc("songSave", song, { "x-device-id": id, "x-device-key": key }).catch((e) => {
-        throw e.status === 403 ? new OpError(403, "Sua conta precisa da tag Telão na Base para mandar letras.") : e;
-      });
-      return send(res, 200, { id: r?.id ?? null });
+    const lm = path.match(/^\/l\/([A-Za-z0-9]{16,40})(?:\/(enter|unavailable|answer|going))?$/);
+    if (lm) {
+      const [, tk, action] = lm;
+      if (req.method === "GET" && !action) {
+        const cur = await load();
+        if (!cur) throw new OpError(404, "Esse link não existe.");
+        return send(res, 200, LINK.info(cur.state, tk).result);
+      }
+      if (req.method === "POST" && action) {
+        const args = { ...(await json(req)), now: Date.now() };
+        const bad = guard(req, tk);
+        let result;
+        try {
+          await mutate((s) => {
+            if (!s) throw new OpError(404, "Esse link não existe.");
+            const r = LINK[action](s, tk, args);
+            result = r.result;
+            return r.state ?? s;
+          });
+        } catch (e) {
+          if (e instanceof OpError && e.status === 401) bad();
+          throw e;
+        }
+        return send(res, 200, result);
+      }
     }
 
     if (req.method === "GET" && path === "/stream") {
-      await member(req, url);
+      await staff(req, url);
       res.writeHead(200, { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store, no-transform", connection: "keep-alive", "x-accel-buffering": "no" });
       res.write(`retry: 3000\n\ndata: ${JSON.stringify({ version: lastVersion })}\n\n`);
       streams.add(res);
@@ -263,29 +278,33 @@ const server = createServer(async (req, res) => {
 
     const fm = path.match(/^\/files\/([^/]+)(\/size)?$/);
     if (fm) {
-      const { acc, cur } = await member(req, url);
       const fp = fileId(fm[1]);
+      const tk = url.searchParams.get("t");
+      if (req.method === "GET" && !fm[2] && tk) {
+        const cur = await load();
+        if (!cur || !linkFiles(cur.state, tk).has(fm[1])) throw new OpError(403, "Esse arquivo não é desse link.");
+      } else await staff(req, url);
       const size = await fs.stat(fp).then((st) => st.size, () => 0);
       if (req.method === "GET" && fm[2]) return send(res, 200, { size });
       if (req.method === "PUT") {
-        if (!can(cur.state, acc.id, "member")) throw new OpError(403, "Sem permissão.");
         const offset = Number(url.searchParams.get("offset") || 0);
         if (offset !== size) return send(res, 409, { error: "Fora de ordem.", size });
         const body = await readBody(req, 16 * 1024 * 1024);
-        if (size + body.length > MAX_FILE) throw new OpError(413, "Arquivo acima de 2 GB.");
+        if (size + body.length > MAX_FILE) throw new OpError(413, "Arquivo acima de 300 MB.");
         await fs.appendFile(fp, body);
         return send(res, 200, { size: size + body.length });
       }
       if (req.method === "GET") {
         if (!size) return send(res, 404, { error: "Não encontrado." });
+        const type = url.searchParams.get("type") === "pdf" ? "application/pdf" : "application/octet-stream";
         const range = /bytes=(\d*)-(\d*)/.exec(String(req.headers.range || ""));
         if (range) {
           const start = range[1] ? Number(range[1]) : 0;
           const end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
-          res.writeHead(206, { "content-type": "application/octet-stream", "content-length": end - start + 1, "content-range": `bytes ${start}-${end}/${size}`, "accept-ranges": "bytes", "cache-control": "private, max-age=31536000" });
+          res.writeHead(206, { "content-type": type, "content-length": end - start + 1, "content-range": `bytes ${start}-${end}/${size}`, "accept-ranges": "bytes", "cache-control": "private, max-age=31536000" });
           return createReadStream(fp, { start, end }).pipe(res);
         }
-        res.writeHead(200, { "content-type": "application/octet-stream", "content-length": size, "accept-ranges": "bytes", "cache-control": "private, max-age=31536000" });
+        res.writeHead(200, { "content-type": type, "content-length": size, "accept-ranges": "bytes", "cache-control": "private, max-age=31536000" });
         return createReadStream(fp).pipe(res);
       }
     }

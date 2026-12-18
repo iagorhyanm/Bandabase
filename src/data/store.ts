@@ -1,22 +1,20 @@
 /**
- * O estado do app. As telas leem com useDb() e mudam com as ações de `db`.
- * Modo demo (sem VITE_API_URL): tudo no localStorage e o áudio no IndexedDB.
- * Modo servidor: a conta da Base Jovem, os dados em api-banda (MySQL) e tempo real por SSE.
- * As regras de cada ação ficam em shared/ops.js (as mesmas no servidor).
+ * O estado da coordenação. As telas leem com useDb() e mudam com run(op, args).
+ * Modo demo (sem VITE_API_URL): tudo no localStorage, áudio no IndexedDB.
+ * Modo servidor: conta da Base Jovem, dados em api-banda (MySQL), tempo real por SSE.
+ * As regras ficam em shared/v2.js (as mesmas no servidor).
  */
 import { useSyncExternalStore } from "react";
-import type { DbState, SlotStatus } from "./types";
+import type { State } from "./types";
 import { makeSeed } from "./seed";
-import { runOp, OpError } from "../../shared/ops.js";
+import { runOp, OpError, emptyState } from "../../shared/v2.js";
 
 export const API: string = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 export const MODE: "demo" | "server" = API ? "server" : "demo";
-const KEY = "banda-base:demo:v3";
-const LOCAL = "banda-base:local";
+const KEY = "banda-base:v2";
 const AUTH = "banda-base:auth";
 
-type Session = "loading" | "login" | "join" | "ready" | "offline";
-type Local = { readAt: Record<string, number>; viewAsMember: boolean };
+export type Session = "loading" | "login" | "pending" | "ready" | "offline";
 
 function readJson<T>(k: string, fallback: T): T {
   try {
@@ -27,39 +25,23 @@ function readJson<T>(k: string, fallback: T): T {
   }
 }
 
-let local: Local = readJson<Local>(LOCAL, { readAt: {}, viewAsMember: false });
-let base: DbState = MODE === "demo" ? loadDemo() : (readJson<DbState | null>(`${KEY}:cache`, null) ?? makeEmpty());
-let state: DbState = withLocal(base);
+const empty = (): State => ({ ...emptyState(null), meId: "" });
+function loadDemo(): State {
+  const s = readJson<State | null>(KEY, null);
+  return s && s.schema === 2 && s.meId ? s : makeSeed();
+}
+
+let state: State = MODE === "demo" ? loadDemo() : (readJson<State | null>(`${KEY}:cache`, null) ?? empty());
+if (MODE === "demo" && typeof localStorage !== "undefined") localStorage.setItem(KEY, JSON.stringify(state));
 let session: Session = MODE === "demo" ? "ready" : "loading";
+let pendingName = "";
 let serverVersion = 0;
 let lastError = "";
 const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
 
-function makeEmpty(): DbState {
-  const s = makeSeed();
-  return { ...s, people: [], songs: [], schedules: [], messages: [], posts: [], tracks: [], rehearsed: {}, meId: "" };
-}
-
-function loadDemo(): DbState {
-  const s = readJson<DbState | null>(KEY, null);
-  if (s && s.version === 3) return s;
-  const seed = makeSeed();
-  // O demo começa com "Banda toda" com 2 não lidas.
-  local = { ...local, readAt: { ...seed.readAt, ...local.readAt } };
-  return seed;
-}
-
-function withLocal(s: DbState): DbState {
-  return { ...s, readAt: { ...s.readAt, ...local.readAt }, viewAsMember: local.viewAsMember };
-}
-
-function emit() {
-  state = withLocal(base);
-  for (const l of listeners) l();
-}
-
-function setBase(next: DbState) {
-  base = next;
+function setState(next: State) {
+  state = next;
   try {
     localStorage.setItem(MODE === "demo" ? KEY : `${KEY}:cache`, JSON.stringify(next));
   } catch {
@@ -68,16 +50,10 @@ function setBase(next: DbState) {
   emit();
 }
 
-function setLocal(patch: Partial<Local>) {
-  local = { ...local, ...patch };
-  localStorage.setItem(LOCAL, JSON.stringify(local));
-  emit();
-}
-
 if (typeof window !== "undefined" && MODE === "demo") {
   window.addEventListener("storage", (e) => {
     if (e.key === KEY) {
-      base = loadDemo();
+      state = loadDemo();
       emit();
     }
   });
@@ -87,32 +63,27 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
-
-export function useDb(): DbState {
-  return useSyncExternalStore(subscribe, () => state);
-}
-export function getDb(): DbState {
-  return state;
-}
-export function useSession(): { status: Session; error: string } {
+export const useDb = (): State => useSyncExternalStore(subscribe, () => state);
+export const getDb = (): State => state;
+export function useSession(): { status: Session; error: string; name: string } {
   const status = useSyncExternalStore(subscribe, () => session);
   const error = useSyncExternalStore(subscribe, () => lastError);
-  return { status, error };
+  return { status, error, name: pendingName };
 }
 
 /* ---------------------------------------------------------------- servidor */
 
 type Auth = { id: string; token: string };
 const auth = (): Auth | null => readJson<Auth | null>(AUTH, null);
-const headers = (): Record<string, string> => {
+export const headers = (): Record<string, string> => {
   const a = auth();
   return a ? { "x-device-id": a.id, "x-device-key": a.token } : {};
 };
 
-async function call<T>(path: string, body?: unknown): Promise<T> {
+export async function call<T>(path: string, body?: unknown, h: Record<string, string> = headers()): Promise<T> {
   const res = await fetch(API + path, {
     method: body === undefined ? "GET" : "POST",
-    headers: { ...headers(), ...(body === undefined ? {} : { "content-type": "application/json" }) },
+    headers: { ...h, ...(body === undefined ? {} : { "content-type": "application/json" }) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
@@ -122,20 +93,23 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 
 async function refresh() {
   try {
-    const r = await call<{ state?: DbState; needJoin?: boolean; version: number }>("/api/state");
-    if (r.needJoin) {
-      session = "join";
+    const r = await call<{ state?: State; pending?: boolean; name?: string; version: number }>("/api/state");
+    if (r.pending) {
+      session = "pending";
+      pendingName = r.name ?? "";
       emit();
       return;
     }
     serverVersion = r.version;
+    const was = session;
     session = "ready";
-    setBase(r.state!);
+    setState(r.state!);
+    if (was === "pending") connect();
   } catch (e) {
     if (e instanceof OpError && e.status === 401) {
       localStorage.removeItem(AUTH);
       session = "login";
-    } else session = base.meId ? "ready" : "offline";
+    } else session = state.meId ? "ready" : "offline";
     emit();
   }
 }
@@ -146,23 +120,28 @@ function connect() {
   const a = auth();
   if (!a) return;
   stream?.close();
+  clearInterval(poll);
+  if (session === "pending") {
+    poll = window.setInterval(refresh, 15000);
+    return;
+  }
   stream = new EventSource(`${API}/api/stream?id=${encodeURIComponent(a.id)}&key=${encodeURIComponent(a.token)}`);
   stream.onmessage = (e) => {
     const v = Number(JSON.parse(e.data).version) || 0;
     if (v > serverVersion) refresh();
   };
-  clearInterval(poll);
-  // Se o SSE cair, pergunta "o que mudou?" de vez em quando.
   poll = window.setInterval(() => {
     if (!stream || stream.readyState !== 1) refresh();
   }, 4000);
 }
 
-if (MODE === "server" && typeof window !== "undefined") {
-  if (auth()) {
-    refresh().then(connect);
-  } else {
+/** Só a área da coordenação usa a sessão; os links públicos não. */
+export function startSession() {
+  if (MODE !== "server" || session !== "loading") return;
+  if (auth()) refresh().then(connect);
+  else {
     session = "login";
+    emit();
   }
 }
 
@@ -179,22 +158,13 @@ export const account = {
       emit();
     }
   },
-  async join(code: string) {
-    lastError = "";
-    try {
-      await call("/api/join", { code });
-      await refresh();
-    } catch (e) {
-      lastError = e instanceof Error ? e.message : "Não deu certo.";
-      emit();
-    }
-  },
   logout() {
     localStorage.removeItem(AUTH);
     localStorage.removeItem(`${KEY}:cache`);
     stream?.close();
+    clearInterval(poll);
     session = "login";
-    base = makeEmpty();
+    state = empty();
     emit();
   },
 };
@@ -205,12 +175,13 @@ let toastFn: (msg: string) => void = (m) => console.warn(m);
 export function onToast(fn: (msg: string) => void) {
   toastFn = fn;
 }
+export const toast = (m: string) => toastFn(m);
 
 /** Roda uma ação: muda na hora (otimista) e, no servidor, confirma ou desfaz. */
 export function run(op: string, args: Record<string, unknown> = {}) {
-  const before = base;
+  const before = state;
   try {
-    setBase(runOp(base, base.meId, op, args));
+    setState({ ...(runOp(state, state.meId, op, args) as State), meId: state.meId });
   } catch (e) {
     toastFn(e instanceof Error ? e.message : "Não deu certo.");
     return false;
@@ -222,7 +193,7 @@ export function run(op: string, args: Record<string, unknown> = {}) {
         else serverVersion = r.version;
       })
       .catch((e) => {
-        setBase(before);
+        setState(before);
         toastFn(e instanceof Error ? e.message : "Não deu certo.");
         refresh();
       });
@@ -230,30 +201,16 @@ export function run(op: string, args: Record<string, unknown> = {}) {
   return true;
 }
 
-export const db = {
-  setMyStatus: (scheduleId: string, status: SlotStatus) => run("setMyStatus", { scheduleId, status }),
-  toggleRehearsed: (scheduleId: string, songId: string) => run("toggleRehearsed", { scheduleId, songId }),
-  sendMessage: (channel: string, text: string) => run("sendMessage", { channel, text }),
-  markRead: (channel: string) => setLocal({ readAt: { ...local.readAt, [channel]: Date.now() } }),
-  congratulate: (personId: string) => run("congratulate", { personId }),
-  requestSwap: (scheduleId: string) => run("requestSwap", { scheduleId }),
-  assignSlot: (date: string, fnId: string, personId: string) => run("assignSlot", { date, fnId, personId }),
-  clearSlot: (scheduleId: string, slotId: string) => run("clearSlot", { scheduleId, slotId }),
-  toggleUnavailable: (date: string) => run("toggleUnavailable", { date }),
-  setPerMonth: (n: number) => run("setPerMonth", { n }),
-  addRole: (name: string) => run("addRole", { name }),
-  removeRole: (name: string) => run("removeRole", { name }),
-  setMural: (text: string) => run("setMural", { text }),
-  setViewAsMember: (on: boolean) => setLocal({ viewAsMember: on }),
-  resetDemo() {
-    local = { readAt: {}, viewAsMember: false };
-    localStorage.setItem(LOCAL, JSON.stringify(local));
-    localStorage.removeItem(KEY);
-    setBase(loadDemo());
-  },
-};
+/** Só no demo: grava o estado que um link público mudou. */
+export function demoCommit(next: State) {
+  setState({ ...next, meId: state.meId });
+}
+export function resetDemo() {
+  localStorage.removeItem(KEY);
+  setState(makeSeed());
+}
 
-/* ---------------------------------------------------------------- arquivos de áudio */
+/* ---------------------------------------------------------------- arquivos */
 
 function idb(): Promise<IDBDatabase> {
   return new Promise((ok, err) => {
@@ -265,6 +222,23 @@ function idb(): Promise<IDBDatabase> {
 }
 
 const CHUNK = 8 * 1024 * 1024;
+
+/** Áudio de exemplo do demo: um tom por parte, pra dar pra ouvir o kit. */
+function demoTone(id: string): Blob {
+  const idx = Number(id.split("-").pop()) || 0;
+  const sr = 22050, secs = 8, n = sr * secs;
+  const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o: number, t: string) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+  const f = [196, 196 * 4, 392, 294, 247, 330, 98, 523, 60][idx % 9];
+  for (let i = 0; i < n; i++) {
+    const t = i / sr, beat = (t * 76) / 60;
+    const env = idx === 1 || idx === 8 ? Math.exp(-(beat % 1) * 18) : 0.6;
+    v.setInt16(44 + i * 2, Math.sin(2 * Math.PI * f * t) * env * 6000, true);
+  }
+  return new Blob([buf], { type: "audio/wav" });
+}
 
 export const files = {
   /** Guarda um arquivo. No servidor, envia em pedaços de 8 MB (retoma de onde parou). */
@@ -280,8 +254,8 @@ export const files = {
       onProgress?.(blob.size);
       return;
     }
-    const head = await fetch(`${API}/api/files/${id}/size`, { headers: headers() }).then((r) => r.json()).catch(() => ({ size: 0 }));
-    let offset = Number(head.size) || 0;
+    const size = async (fb: number) => Number((await fetch(`${API}/api/files/${id}/size`, { headers: headers() }).then((r) => r.json()).catch(() => ({ size: fb }))).size) || 0;
+    let offset = await size(0);
     while (offset < blob.size) {
       const part = blob.slice(offset, offset + CHUNK);
       let tries = 0;
@@ -291,15 +265,16 @@ export const files = {
         if (res && res.status < 500 && res.status !== 409) throw new Error((await res.json().catch(() => ({}))).error || "Falha ao enviar.");
         if (++tries > 4) throw new Error("A conexão caiu. Tente de novo: o envio continua de onde parou.");
         await new Promise((r) => setTimeout(r, 1000 * tries));
-        const h = await fetch(`${API}/api/files/${id}/size`, { headers: headers() }).then((r) => r.json()).catch(() => ({ size: offset }));
-        offset = Number(h.size) || offset;
+        offset = await size(offset);
       }
       offset += part.size;
       onProgress?.(offset);
     }
   },
-  async get(id: string): Promise<Blob | null> {
+  /** Baixa um arquivo. `tk` = token de um link público (a banda não tem login). */
+  async get(id: string, tk?: string): Promise<Blob | null> {
     if (MODE === "demo") {
+      if (id.startsWith("demo-")) return demoTone(id);
       const d = await idb();
       return new Promise((ok) => {
         const r = d.transaction("files").objectStore("files").get(id);
@@ -307,7 +282,20 @@ export const files = {
         r.onerror = () => ok(null);
       });
     }
-    const res = await fetch(`${API}/api/files/${id}`, { headers: headers() });
+    const res = await fetch(`${API}/api/files/${id}${tk ? `?t=${tk}` : ""}`, { headers: tk ? {} : headers() });
     return res.ok ? res.blob() : null;
+  },
+  /** Abre um PDF (cifra) numa aba nova. */
+  async open(id: string, tk?: string) {
+    const w = window.open("", "_blank");
+    const b = await files.get(id, tk);
+    if (!b) {
+      w?.close();
+      toastFn("Não achei esse arquivo.");
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([b], { type: "application/pdf" }));
+    if (w) w.location.href = url;
+    else location.href = url;
   },
 };

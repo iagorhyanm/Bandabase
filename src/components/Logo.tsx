@@ -7,7 +7,7 @@ export function BarsIcon({ size = 22, stroke = 2.6 }: { size?: number; stroke?: 
   );
 }
 
-export function Logo({ mark = 40, withText = true }: { mark?: number; withText?: boolean }) {
+export function Logo({ mark = 40, withText = true, sub = "Coordenação · Base Jovem" }: { mark?: number; withText?: boolean; sub?: string }) {
   return (
     <span className="logo">
       <span className="logo-mark" style={{ width: mark, height: mark, borderRadius: Math.round(mark / 3.1) }}>
@@ -18,7 +18,7 @@ export function Logo({ mark = 40, withText = true }: { mark?: number; withText?:
           <span className="logo-name">
             BANDA BASE<span className="dot">.</span>
           </span>
-          <span className="logo-sub">da família Base Jovem</span>
+          <span className="logo-sub">{sub}</span>
         </span>
       )}
     </span>

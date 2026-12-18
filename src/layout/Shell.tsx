@@ -1,50 +1,42 @@
 /**
- * Moldura do app nos três tamanhos:
- * celular (até 767 px): barra inferior com Início, Escalas, Músicas, Conversa e Eu;
- * iPad (768–1279 px): barra lateral estreita, só com ícones;
- * PC (1280 px ou mais): barra lateral com nome, atalho "App da Base Jovem" e usuário embaixo.
+ * Moldura da área da coordenação.
+ * Celular: barra inferior com Início, Escala, Músicas, Ensaios e Pessoas.
+ * iPad: barra lateral só com ícones. PC (1280+): barra de 264 px com logo, as 5 áreas, "Links ativos" e o perfil.
  */
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { AudioLines, Calendar, House, MessageCircle, Music, ShieldCheck, UserRound } from "lucide-react";
-import type { ReactNode } from "react";
+import { Calendar, House, ListMusic, Music, UsersRound } from "lucide-react";
+import { useEffect, type ReactNode } from "react";
 import { Logo } from "../components/Logo";
 import { Avatar } from "../components/Avatar";
-import { MODE, useDb, useSession } from "../data/store";
+import { MODE, startSession, useDb, useSession } from "../data/store";
 import { Entrar } from "../screens/Entrar";
 import { Toast } from "../components/Toast";
-import { canAdmin, me, ROLE_LABEL } from "../data/selectors";
+import { meStaff, month, monthName, nextYm, ROLE_LABEL } from "../data/sel";
+import { isoDate } from "../utils/dates";
 
-export const BASE_APP_URL = import.meta.env.VITE_BASE_APP_URL || "https://base.bylab21.com";
-
-type Item = { to: string; label: string; short?: string; icon: ReactNode; end?: boolean };
+type Item = { to: string; label: string; icon: (n: number) => ReactNode; end?: boolean };
+const ITEMS: Item[] = [
+  { to: "/", label: "Início", icon: (n) => <House size={n} aria-hidden="true" />, end: true },
+  { to: "/escala", label: "Escala", icon: (n) => <Calendar size={n} aria-hidden="true" /> },
+  { to: "/musicas", label: "Músicas", icon: (n) => <Music size={n} aria-hidden="true" /> },
+  { to: "/ensaios", label: "Ensaios", icon: (n) => <ListMusic size={n} aria-hidden="true" /> },
+  { to: "/pessoas", label: "Pessoas", icon: (n) => <UsersRound size={n} aria-hidden="true" /> },
+];
 
 export function Shell() {
   const { status } = useSession();
+  useEffect(startSession, []);
   if (MODE === "server" && status !== "ready") return <Entrar />;
   return <ShellReady />;
 }
 
 function ShellReady() {
   const s = useDb();
-  const admin = canAdmin(s);
-  const user = me(s);
-
-  const side: Item[] = [
-    { to: "/", label: "Início", icon: <House size={22} aria-hidden="true" />, end: true },
-    { to: "/escalas", label: "Escalas", icon: <Calendar size={22} aria-hidden="true" /> },
-    { to: "/musicas", label: "Músicas", icon: <Music size={22} aria-hidden="true" /> },
-    { to: "/estudio", label: "Estúdio", icon: <AudioLines size={22} aria-hidden="true" /> },
-    { to: "/conversa", label: "Conversa", icon: <MessageCircle size={22} aria-hidden="true" /> },
-    ...(admin ? [{ to: "/admin", label: "Administrar", short: "Admin.", icon: <ShieldCheck size={22} aria-hidden="true" /> }] : []),
-  ];
-
-  const bottom: Item[] = [
-    { to: "/", label: "Início", icon: <House size={20} aria-hidden="true" />, end: true },
-    { to: "/escalas", label: "Escalas", icon: <Calendar size={22} aria-hidden="true" /> },
-    { to: "/musicas", label: "Músicas", icon: <Music size={22} aria-hidden="true" /> },
-    { to: "/conversa", label: "Conversa", icon: <MessageCircle size={22} aria-hidden="true" /> },
-    { to: "/eu", label: "Eu", icon: <UserRound size={22} aria-hidden="true" /> },
-  ];
+  const user = meStaff(s) ?? { name: "Coordenação", role: "coordenador" as const };
+  const ym = nextYm();
+  const today = isoDate(new Date());
+  const nextR = [...s.rehearsals].filter((r) => r.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const hasMonth = !!month(s, ym).token;
 
   return (
     <div className="shell">
@@ -53,24 +45,35 @@ function ShellReady() {
           <Logo />
         </Link>
         <nav aria-label="Navegação principal" style={{ display: "contents" }}>
-          {side.map((it) => (
+          {ITEMS.map((it) => (
             <NavLink key={it.to} to={it.to} end={it.end} className={({ isActive }) => `side-item pr${isActive ? " active" : ""}`} aria-label={it.label}>
-              {it.icon}
-              <span className="short">{it.short ?? it.label}</span>
+              {it.icon(22)}
+              <span className="short">{it.label}</span>
               <span className="long">{it.label}</span>
             </NavLink>
           ))}
         </nav>
         <span className="side-spacer" />
-        <a className="side-base pr" href={BASE_APP_URL}>
-          <span className="b" aria-hidden="true">B.</span>
-          App da Base Jovem
-        </a>
-        <Link to="/eu" className="side-user pr" aria-label={`Eu: ${user.fullName}, ${ROLE_LABEL[user.bandRole]}`}>
-          <Avatar p={user} size={44} square />
+        {(hasMonth || nextR) && (
+          <div className="side-links">
+            <div className="eyebrow" style={{ fontSize: 10, color: "var(--text-muted)", marginBottom: 6 }}>LINKS ATIVOS</div>
+            {hasMonth && (
+              <Link to="/escala" className="side-link pr">
+                <Calendar size={15} aria-hidden="true" style={{ color: "var(--accent)" }} /> Escala de {monthName(ym)}
+              </Link>
+            )}
+            {nextR && (
+              <Link to={`/ensaios/${nextR.id}`} className="side-link pr">
+                <ListMusic size={15} aria-hidden="true" style={{ color: "var(--teal)" }} /> {nextR.title || "Ensaio de sexta"}
+              </Link>
+            )}
+          </div>
+        )}
+        <Link to="/pessoas?aba=link" className="side-user pr" aria-label={`${user.name}, ${ROLE_LABEL[user.role]}`}>
+          <Avatar p={{ name: user.name, tags: ["voz"] }} size={44} />
           <span className="who">
-            <span style={{ fontWeight: 700, fontSize: 14 }}>{user.fullName}</span>
-            <span style={{ fontSize: 12, color: "var(--accent)", fontWeight: 700 }}>{ROLE_LABEL[user.bandRole]}</span>
+            <span style={{ fontWeight: 700, fontSize: 14 }}>{user.name}</span>
+            <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{ROLE_LABEL[user.role]}</span>
           </span>
         </Link>
       </aside>
@@ -81,9 +84,9 @@ function ShellReady() {
 
       <Toast />
       <nav className="bottom-nav" aria-label="Navegação principal">
-        {bottom.map((it) => (
+        {ITEMS.map((it) => (
           <NavLink key={it.to} to={it.to} end={it.end} className={({ isActive }) => (isActive ? "active pr" : "pr")} aria-label={it.label}>
-            {it.icon}
+            {it.icon(20)}
             {it.label}
           </NavLink>
         ))}

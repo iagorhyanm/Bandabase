@@ -267,7 +267,7 @@ h3 {
 /* PC: barra lateral com nome, atalho da Base Jovem e usuário */
 @media (min-width: 1280px) {
   .side {
-    width: 248px;
+    width: 264px;
     align-items: stretch;
     padding: 20px 14px;
   }

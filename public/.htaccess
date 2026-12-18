@@ -1,4 +1,4 @@
-# Faz as rotas do app (/escalas, /musicas/...) abrirem o index.html na Hostinger.
+# Faz as rotas do app (/escala, /musicas, /e/... dos links) abrirem o index.html na Hostinger.
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -6,16 +6,4 @@
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . /index.html [L]
-</IfModule>
-
-# IA do "Separar faixas": tipos certos e cache longo para o .wasm
-<IfModule mod_mime.c>
-  AddType application/wasm .wasm
-  AddType text/javascript .mjs
-  AddType application/octet-stream .onnx
-</IfModule>
-<IfModule mod_headers.c>
-  <FilesMatch "\.(wasm|onnx)$">
-    Header set Cache-Control "public, max-age=31536000, immutable"
-  </FilesMatch>
 </IfModule>
