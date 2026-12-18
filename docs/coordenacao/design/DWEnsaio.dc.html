@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Banda Base — Ensaio (PC)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.sc>*,.hs>*{flex-shrink:0}.sc,.hs{scrollbar-width:none}.sc::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+a{color:#8BE36E}a:hover{color:#B4F09A}
+button,input,textarea,select{font-family:inherit}
+/* ===== Motion v3 — Base App =====
+   Frequência decide: toque/nav = quase instantâneo · tela/cartão = sutil (Jakub) · ao vivo/jogo/celebração = expressivo (Jhey) */
+:root{--e-out:cubic-bezier(.22,1,.36,1);--e-in:cubic-bezier(.55,0,1,.45);--e-io:cubic-bezier(.65,0,.35,1);--e-sheet:cubic-bezier(.32,.72,0,1);--e-pop:cubic-bezier(.34,1.45,.64,1);--d1:120ms;--d2:200ms;--d3:320ms;--d4:460ms;--d5:720ms}
+@supports (animation-timing-function:linear(0,1)){:root{--e-pop:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1)}}
+/* entrada de tela: opacidade + 10px + blur, cascata de 40ms (máx. 280ms) */
+.st{animation:stIn var(--d4) var(--e-out) both}
+@keyframes stIn{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.sc>.st:nth-child(2),.hs>.st:nth-child(2){animation-delay:40ms}.sc>.st:nth-child(3),.hs>.st:nth-child(3){animation-delay:80ms}.sc>.st:nth-child(4),.hs>.st:nth-child(4){animation-delay:120ms}.sc>.st:nth-child(5),.hs>.st:nth-child(5){animation-delay:160ms}.sc>.st:nth-child(6),.hs>.st:nth-child(6){animation-delay:200ms}.sc>.st:nth-child(7),.hs>.st:nth-child(7){animation-delay:240ms}.sc>.st:nth-child(n+8),.hs>.st:nth-child(n+8){animation-delay:280ms}
+/* toque: resposta imediata, sem bounce */
+.pr{cursor:pointer;transition:transform var(--d1) var(--e-out),filter var(--d2) var(--e-out),background-color var(--d2) var(--e-out),color var(--d2) var(--e-out)}
+.pr:active{transform:scale(.97);transition-duration:60ms}
+@media (hover:hover){.pr:hover{filter:brightness(1.06)}}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8BE36E;outline-offset:2px}
+/* troca de ícone (curtir, confirmar) */
+.ic-in{animation:icIn 280ms var(--e-pop) both}@keyframes icIn{from{opacity:.4;transform:scale(.75);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* folha de baixo */
+.sheet{animation:sheetUp 520ms var(--e-sheet) both}@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+/* ponto AO VIVO: fixo, com 3 ondas e para */
+.live{position:relative;flex-shrink:0}.live::after{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;animation:ring 1.6s var(--e-out) 3 both}@keyframes ring{from{transform:scale(1);opacity:.6}to{transform:scale(2.8);opacity:0}}
+/* momentos de jogo/celebração (raros: podem brilhar) */
+.pop{animation:pop 560ms var(--e-pop) both}@keyframes pop{from{opacity:0;transform:scale(.85);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.medal{animation:medal 900ms var(--e-pop) both}@keyframes medal{from{opacity:0;transform:perspective(600px) rotateY(300deg) scale(.7)}to{opacity:1;transform:none}}
+.grow{transform-origin:bottom;animation:grow var(--d5) var(--e-pop) both}@keyframes grow{from{transform:scaleY(.04)}to{transform:none}}
+.slide{animation:slide 420ms var(--e-out) both}@keyframes slide{from{opacity:0;transform:translateX(-24px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.cf{position:absolute;top:-20px;width:11px;height:16px;animation:fall 3.2s linear 2 both}@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(760px) rotate(540deg)}}
+/* estados funcionais (carregando / lendo QR) */
+.scanline{animation:scan 2.4s var(--e-io) infinite alternate}@keyframes scan{from{transform:translateY(0)}to{transform:translateY(100%)}}
+.ping{animation:ping 1.6s var(--e-out) infinite}@keyframes ping{from{transform:scale(.4);opacity:.8}to{transform:scale(2.4);opacity:0}}
+.bar{transform-origin:left;animation:fill 1.8s var(--e-io) both}@keyframes fill{from{transform:scaleX(0)}to{transform:none}}
+.qr{animation:qrIn 420ms var(--e-out)}@keyframes qrIn{from{opacity:.2;transform:scale(.98);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* menos movimento: tudo vai direto ao estado final; enfeites somem */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.cf,.ping,.scanwrap,.live::after{display:none!important}}
+</style>
+</helmet>
+<style>
+.cd{background:#141922;border:1px solid #232B3A;border-radius:24px}
+.cd2{background:#10141C;border:1px solid #1F2633;border-radius:18px}
+.eb{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#8C96A8}
+.h1{margin:0;font-size:30px;font-weight:900;letter-spacing:-1.1px;line-height:1.02}
+.h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.2px}
+.mut{color:#8C96A8}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:9px;font-size:12px;font-weight:800;white-space:nowrap;box-sizing:border-box}
+.btn{height:50px;padding:0 18px;border-radius:17px;border:0;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;box-sizing:border-box;font-family:inherit}
+.bg{background:#8BE36E;color:#0B0E14}
+.bs{background:#1A202B;color:#F5F0E6;border:1px solid #2A3344}
+.bt{background:transparent;color:#C7CEDB;border:1px solid #2A3344}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#0B0E14;flex-shrink:0}
+.row{display:flex;align-items:center}
+.ib{width:44px;height:44px;border-radius:15px;background:#141922;border:1px solid #232B3A;color:#F5F0E6;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;text-decoration:none;box-sizing:border-box}
+.dv{height:1px;background:#1F2633;border:0;margin:0}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{height:52px;padding:0 16px;border-radius:16px;border:1px solid #2A3344;background:#0B0E14;color:#F5F0E6;font-size:16px;outline:none;width:100%;box-sizing:border-box}
+.inp::placeholder{color:#5B6275}
+@keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ri{animation:rowIn .28s var(--e-out) both}
+@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.eq{transform-origin:bottom;animation:eq .9s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ri,.eq{animation:none!important}}
+</style>
+
+<div style="position: relative; width: 1440px; height: 900px; overflow: hidden; background: #0B0E14; color: #F5F0E6; font-family: Outfit, sans-serif; display: flex">
+<aside style="width: 264px; flex-shrink: 0; background: #0E1219; border-right: 1px solid #1C2230; padding: 26px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px"><div style="padding: 0 6px 22px"><div class="row" style="gap: 10px"><span style="width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, #D8FA6A, #2FB36B); color: #0B0E14; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></span><span style="display: flex; flex-direction: column; line-height: 1"><span style="font-size: 17px; font-weight: 900; letter-spacing: -.4px">BANDA BASE<span style="color: #FFB547">.</span></span><span style="font-size: 11px; font-weight: 600; color: #8C96A8; margin-top: 4px">Coordenação · Base Jovem</span></span></div></div><a href="DWInicio.dc.html" style="height: 46px; padding: 0 14px; border-radius: 15px; display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Início</a><a href="DWEscala.dc.html" style="height: 46px; padding: 0 14px; border-radius: 15px; display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>Escala</a><a href="DWMusicas.dc.html" style="height: 46px; padding: 0 14px; border-radius: 15px; display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>Músicas</a><a href="DWEnsaio.dc.html" aria-current="page" style="height: 46px; padding: 0 14px; border-radius: 15px; display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 15px; font-weight: 800; background: #8BE36E; color: #0B0E14"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M3 6h12M3 12h12M3 18h8M17 14v7l4-2"/></svg>Ensaios</a><a href="DWAdmin.dc.html" style="height: 46px; padding: 0 14px; border-radius: 15px; display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #C7CEDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Pessoas</a><div style="flex: 1"></div><div class="cd2" style="padding: 14px; display: flex; flex-direction: column; gap: 8px"><span class="eb">LINKS ATIVOS</span><span class="row" style="gap: 8px; font-size: 13px; font-weight: 700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #8BE36E; flex-shrink: 0"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>Escala de janeiro</span><span class="row" style="gap: 8px; font-size: 13px; font-weight: 700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #4FD1C5; flex-shrink: 0"><path d="M3 6h12M3 12h12M3 18h8M17 14v7l4-2"/></svg>Ensaio de sexta</span></div><div class="row" style="gap: 10px; padding: 12px 6px 0"><span class="av" style="width: 38px; height: 38px; background: #FFB199; font-size: 14px">DF</span><span style="display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 14px">Duda Ferreira</span><span class="mut" style="font-size: 12px">Coordenação da banda</span></span></div></aside><main class="sc" style="position: relative; flex: 1; min-width: 0; overflow-y: auto; padding: 30px 40px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+<div aria-hidden="true" style="position: absolute; left: -140px; top: -180px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(139,227,110,.13), rgba(139,227,110,0) 62%); pointer-events: none"></div>
+<div class="row st" style="justify-content: space-between; gap: 10px"><div><div class="eb">Lote de ensaio</div><h1 class="h1" style="margin-top: 6px; font-size: 40px">Ensaios<span style="color: #8BE36E">.</span></h1></div><button type="button" class="btn bg pr" style="height: 46px; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 5v14M5 12h14"/></svg>Novo</button></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 18px"><section class="cd st" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div class="row" style="justify-content: space-between; gap: 10px"><span class="h2" style="font-size: 20px">Ensaio de sexta</span><span class="chip" style="background: rgba(79,209,197,.14); color: #4FD1C5"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>9 abriram</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+<div class="cd2" style="padding: 12px; display: flex; gap: 10px; align-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #8BE36E; flex-shrink: 0"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span style="display: flex; flex-direction: column"><span class="mut" style="font-size: 11px; font-weight: 800">DATA</span><span style="font-weight: 800; font-size: 14px">Sex, 18 dez</span></span></div>
+<div class="cd2" style="padding: 12px; display: flex; gap: 10px; align-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #8BE36E; flex-shrink: 0"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg><span style="display: flex; flex-direction: column"><span class="mut" style="font-size: 11px; font-weight: 800">HORA</span><span style="font-weight: 800; font-size: 14px">19h30</span></span></div>
+<div class="cd2" style="padding: 12px; display: flex; gap: 10px; align-items: center; grid-column: 1 / -1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #8BE36E; flex-shrink: 0"><path d="M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg><span style="display: flex; flex-direction: column"><span class="mut" style="font-size: 11px; font-weight: 800">LOCAL</span><span style="font-weight: 800; font-size: 14px">Salão da Base · Comunidade 21</span></span></div>
+</div>
+</section><section class="cd st" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div class="row" style="justify-content: space-between"><span style="display: flex; flex-direction: column"><span class="h2">Ordem das músicas</span><span class="mut" style="font-size: 13px">{{orderSub}}</span></span></div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><sc-for list="{{setlist}}" as="s" hint-placeholder-count="4"><li class="row ri" style="gap: 10px; padding: 10px; border-radius: 17px; background: #10141C; border: 1px solid #1F2633">
+<span style="color: #5B6275; display: flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></span>
+<span style="width: 26px; height: 26px; border-radius: 9px; background: #1A202B; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{s.k}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span class="ell" style="font-size: 15px; font-weight: 800">{{s.n}}</span><span class="ell" style="font-size: 12px; font-weight: 700; color: {{s.kc}}">{{s.meta}}</span></span>
+<span class="row" style="gap: 4px"><button type="button" class="ib pr" onClick="{{s.up}}" aria-label="{{s.upA}}" style="width: 34px; height: 34px; border-radius: 11px; opacity: {{s.upO}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0" transform="rotate(90)"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="ib pr" onClick="{{s.down}}" aria-label="{{s.downA}}" style="width: 34px; height: 34px; border-radius: 11px; opacity: {{s.downO}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0" transform="rotate(90)"><path d="m9 18 6-6-6-6"/></svg></button></span>
+</li></sc-for></ol>
+<button type="button" class="pr" onClick="{{openAdd}}" style="height: 52px; border-radius: 16px; border: 1.5px dashed #2F3A4D; background: transparent; color: #8BE36E; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 5v14M5 12h14"/></svg>Adicionar música</button>
+</section></div>
+<div style="display: flex; flex-direction: column; gap: 18px"><section class="st" style="border-radius: 24px; background: linear-gradient(140deg, rgba(216,250,106,.12), rgba(47,179,107,.10)); border: 1px solid rgba(139,227,110,.35); padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div class="row" style="gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #8BE36E; flex-shrink: 0"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span class="h2">Link do ensaio</span><span class="mut ell" style="font-size: 12px">bandabase.app/ensaio/18dez</span></span></div>
+<div class="row" style="gap: 8px"><button type="button" class="btn bs pr" onClick="{{copy}}" style="flex: 1; height: 46px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>{{copyLabel}}</button><button type="button" class="btn pr" style="flex: 1; height: 46px; background: #25D366; color: #0B0E14; font-size: 14px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6zM9 8.5c0 3.5 3 6.5 6.5 6.5l1.2-1.8-2-1-1 1c-1-.4-2.5-1.9-2.9-2.9l1-1-1-2z"/></svg>WhatsApp</button></div>
+</section><section class="cd st" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div class="row" style="justify-content: space-between"><span class="h2">Quem vai</span><span class="mut" style="font-size: 12px; font-weight: 700">Da escala do sábado 19</span></div>
+<div class="row" style="gap: 6px; flex-wrap: wrap"><sc-for list="{{team}}" as="m" hint-placeholder-count="8"><span class="chip" style="height: 32px; background: #1A202B; color: #F5F0E6; padding-left: 4px"><span class="av" style="width: 24px; height: 24px; font-size: 10px; background: {{m.c}}">{{m.i}}</span>{{m.n}}<span style="color: {{m.sc}}; display: flex">{{m.mark}}</span></span></sc-for></div>
+</section><section class="cd st" style="padding: 16px; display: flex; flex-direction: column; gap: 4px">
+<span class="h2" style="padding-bottom: 6px">O que a banda vê no link</span>
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="4"><button type="button" role="switch" class="pr" onClick="{{o.toggle}}" aria-checked="{{o.on}}" style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border: 0; border-top: 1px solid #1F2633; background: transparent; color: #F5F0E6; text-align: left"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 14px">{{o.t}}</span><span class="mut" style="font-size: 12px">{{o.s}}</span></span><span style="width: 46px; height: 28px; border-radius: 14px; background: {{o.bg}}; padding: 3px; box-sizing: border-box; display: flex; justify-content: {{o.j}}; flex-shrink: 0"><span style="width: 22px; height: 22px; border-radius: 11px; background: #F5F0E6"></span></span></button></sc-for>
+</section><section class="st" style="display: flex; flex-direction: column; gap: 8px"><span class="eb" style="padding: 0 4px">Anteriores</span>
+<div class="cd2 row" style="padding: 12px 14px; gap: 12px"><span style="width: 44px; text-align: center; line-height: 1"><span style="display: block; font-size: 10px; font-weight: 900; color: #8C96A8">DEZ</span><span style="font-size: 20px; font-weight: 900">11</span></span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 14px">Ensaio de quarta</span><span class="mut" style="font-size: 12px">5 músicas · 12 abriram</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #8C96A8; flex-shrink: 0"><path d="m9 18 6-6-6-6"/></svg></div>
+<div class="cd2 row" style="padding: 12px 14px; gap: 12px"><span style="width: 44px; text-align: center; line-height: 1"><span style="display: block; font-size: 10px; font-weight: 900; color: #8C96A8">DEZ</span><span style="font-size: 20px; font-weight: 900">4</span></span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 14px">Ensaio de sexta</span><span class="mut" style="font-size: 12px">4 músicas · 13 abriram</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #8C96A8; flex-shrink: 0"><path d="m9 18 6-6-6-6"/></svg></div>
+</section></div>
+</div>
+</main>
+<sc-if value="{{addOpen}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; z-index: 50; background: rgba(5,7,10,.66); display: flex; align-items: center; justify-content: center">
+<div class="pop" role="dialog" aria-label="Adicionar música" style="width: 480px; box-sizing: border-box; background: #141922; border: 1px solid #232B3A; border-radius: 28px; padding: 20px 18px 24px; display: flex; flex-direction: column; gap: 10px">
+<div class="row" style="justify-content: space-between; padding-bottom: 4px"><span class="h2" style="font-size: 20px">Adicionar ao ensaio</span><button type="button" class="ib pr" onClick="{{closeAdd}}" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+<sc-for list="{{addable}}" as="a" hint-placeholder-count="2"><button type="button" class="pr" onClick="{{a.add}}" style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; border: 1px solid #232B3A; background: #10141C; color: #F5F0E6; text-align: left"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 15px">{{a.n}}</span><span style="font-size: 12px; font-weight: 700; color: {{a.kc}}">{{a.meta}}</span></span><span style="color: #8BE36E; display: flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 5v14M5 12h14"/></svg></span></button></sc-for>
+</div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const DATA = {"tags": [{"id": "voz", "name": "Voz", "c": "#FFB199"}, {"id": "vio", "name": "Violão", "c": "#8BE36E"}, {"id": "gui", "name": "Guitarra", "c": "#FFB547"}, {"id": "bai", "name": "Baixo", "c": "#B69CFF"}, {"id": "tec", "name": "Teclado", "c": "#4FD1C5"}, {"id": "bat", "name": "Bateria", "c": "#FF7A59"}, {"id": "som", "name": "Som", "c": "#7FB3FF"}, {"id": "mid", "name": "Mídia", "c": "#C7CEDB"}], "people": [{"n": "Duda", "full": "Duda Ferreira", "t": ["voz"], "coord": true}, {"n": "Mariana", "full": "Mariana Lopes", "t": ["voz"]}, {"n": "Marcos", "full": "Marcos Vinícius", "t": ["bat"]}, {"n": "Matheus", "full": "Matheus Alves", "t": ["bai"]}, {"n": "Ana Clara", "full": "Ana Clara Souza", "t": ["voz", "tec"]}, {"n": "Pedro", "full": "Pedro Henrique", "t": ["gui", "bai"]}, {"n": "Júlia", "full": "Júlia Martins", "t": ["tec"]}, {"n": "Lucas", "full": "Lucas Moreira", "t": ["vio", "voz"]}, {"n": "Rafa", "full": "Rafael Costa", "t": ["som"]}, {"n": "Bia", "full": "Beatriz Rocha", "t": ["mid", "som"]}, {"n": "Gabriel", "full": "Gabriel Nunes", "t": ["bat", "gui"]}, {"n": "Sofia", "full": "Sofia Ribeiro", "t": ["voz"]}, {"n": "Davi", "full": "Davi Santana", "t": ["vio"]}, {"n": "Lívia", "full": "Lívia Campos", "t": ["tec", "voz"]}], "songs": [{"n": "Firmes na Base", "a": "Base Jovem", "tom": "G", "bpm": 76, "parts": 9, "last": "há 2 semanas"}, {"n": "Grande é o Senhor", "a": "Adhemar de Campos", "tom": "D", "bpm": 72, "parts": 7, "last": "há 1 mês"}, {"n": "Teu amor não falha", "a": "Nívea Soares", "tom": "A", "bpm": 68, "parts": 6, "last": "há 3 semanas"}, {"n": "Bondade de Deus", "a": "Isaias Saad", "tom": "C", "bpm": 70, "parts": 8, "last": "semana passada"}, {"n": "Ele é exaltado", "a": "Tradicional", "tom": "E", "bpm": 84, "parts": 0, "last": "nunca"}, {"n": "Lugar secreto", "a": "Gabriela Rocha", "tom": "F", "bpm": 66, "parts": 4, "last": "há 2 meses"}], "sats": [{"d": 2, "lbl": "Sáb 2"}, {"d": 9, "lbl": "Sáb 9"}, {"d": 16, "lbl": "Sáb 16"}, {"d": 23, "lbl": "Sáb 23"}, {"d": 30, "lbl": "Sáb 30"}], "roles": [["voz", "Voz 1"], ["voz", "Voz 2"], ["vio", "Violão"], ["gui", "Guitarra"], ["bai", "Baixo"], ["tec", "Teclado"], ["bat", "Bateria"], ["som", "Som"]], "out": {"0": ["Pedro", "Sofia", "Rafa"], "1": ["Matheus"], "2": ["Lucas", "Júlia", "Mariana"], "3": ["Marcos"], "4": ["Ana Clara", "Davi"]}, "answered": ["Duda", "Mariana", "Marcos", "Matheus", "Ana Clara", "Pedro", "Júlia", "Lucas", "Rafa", "Sofia", "Davi"], "linkEscala": "bandabase.app/e/jan27", "linkEnsaio": "bandabase.app/ensaio/18dez"};
+
+const TAG = Object.fromEntries(DATA.tags.map(t => [t.id, t]));
+const PERSON = Object.fromEntries(DATA.people.map(p => [p.n, p]));
+const ini = (n) => n.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const pc = (n) => { const p = PERSON[n]; return p ? TAG[p.t[0]].c : '#C7CEDB'; };
+const tint = (hex, a) => { const h = hex.replace('#', ''); const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'; };
+// escala automática: para cada sábado e função, escolhe quem tem a tag, pode na data e serviu menos vezes
+function autoEscala() {
+  const count = {}; DATA.people.forEach(p => count[p.n] = 0);
+  return DATA.sats.map((s, si) => {
+    const used = new Set(); const out = new Set(DATA.out[si] || []);
+    const canDo = (tag) => DATA.people.filter(p => p.t.includes(tag) && !out.has(p.n));
+    // preenche primeiro as funções com menos gente disponível
+    const order = DATA.roles.map((r, i) => i).sort((a, b) => canDo(DATA.roles[a][0]).length - canDo(DATA.roles[b][0]).length);
+    const slots = DATA.roles.map(([tag, label]) => ({ tag, label, who: null }));
+    order.forEach(ri => {
+      const tag = DATA.roles[ri][0];
+      const cand = canDo(tag).filter(p => !used.has(p.n)).sort((a, b) => count[a.n] - count[b.n] || (a.t[0] === tag ? -1 : 1));
+      const pick = cand[0]; if (pick) { used.add(pick.n); count[pick.n]++; slots[ri].who = pick.n; }
+    });
+    return { sat: s, slots };
+  });
+}
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { order: [0, 1, 2, 3], addOpen: false, opts: [true, true, true, true], copied: false }; }
+  renderVals() {
+    const s = this.state;
+    const move = (i, d) => { const o = s.order.slice(); const j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; this.setState({ order: o }); };
+    const meta = (x) => 'Tom ' + x.tom + ' · ' + (x.parts ? 'kit com ' + x.parts + ' partes' : 'sem kit ainda');
+    const setlist = s.order.map((si, i) => { const x = DATA.songs[si]; return { k: String(i + 1), n: x.n, meta: meta(x), kc: x.parts ? '#8C96A8' : '#FF7A59',
+      up: () => move(i, -1), down: () => move(i, 1), upA: 'Subir ' + x.n, downA: 'Descer ' + x.n, upO: i === 0 ? .35 : 1, downO: i === s.order.length - 1 ? .35 : 1 }; });
+    const addable = DATA.songs.map((x, si) => ({ x, si })).filter(({ si }) => !s.order.includes(si)).map(({ x, si }) => ({ n: x.n, meta: meta(x), kc: x.parts ? '#8C96A8' : '#FF7A59', add: () => this.setState({ order: s.order.concat([si]), addOpen: false }) }));
+    const O = [['Ouvir os kits', 'Cada parte separada, sem baixar'], ['Cifras e letras', 'Abre o PDF e a letra no celular'], ['Confirmar presença', 'Quem vai marca "Vou" no link'], ['Só quem está na escala', 'Outras pessoas veem só as músicas']];
+    const opts = O.map(([t, sub], i) => ({ t, s: sub, on: s.opts[i] ? 'true' : 'false', bg: s.opts[i] ? '#8BE36E' : '#2A3344', j: s.opts[i] ? 'flex-end' : 'flex-start', toggle: () => { const o = s.opts.slice(); o[i] = !o[i]; this.setState({ opts: o }); } }));
+    const going = { 'Ana Clara': 1, 'Lucas': 1, 'Matheus': 1, 'Júlia': 1, 'Marcos': 1, 'Duda': 1, 'Rafa': 0, 'Pedro': 0 };
+    const team = Object.keys(going).map(n => ({ n, i: ini(n), c: pc(n), mark: going[n] ? '✓' : '…', sc: going[n] ? '#8BE36E' : '#FFB547' }));
+    const nKit = s.order.filter(si => DATA.songs[si].parts).length;
+    return { setlist, addable, addOpen: s.addOpen, openAdd: () => this.setState({ addOpen: true }), closeAdd: () => this.setState({ addOpen: false }), opts, team,
+      orderSub: s.order.length + ' músicas · ' + nKit + ' com kit', copyLabel: s.copied ? 'Copiado' : 'Copiar link',
+      copy: () => { this.setState({ copied: true }); clearTimeout(this._c); this._c = setTimeout(() => this.setState({ copied: false }), 1600); } };
+  }
+}
+</script>
+</body>
+</html>

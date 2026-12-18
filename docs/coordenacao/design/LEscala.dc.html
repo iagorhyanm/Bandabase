@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Banda Base — Link: minha escala</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.sc>*,.hs>*{flex-shrink:0}.sc,.hs{scrollbar-width:none}.sc::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+a{color:#8BE36E}a:hover{color:#B4F09A}
+button,input,textarea,select{font-family:inherit}
+/* ===== Motion v3 — Base App =====
+   Frequência decide: toque/nav = quase instantâneo · tela/cartão = sutil (Jakub) · ao vivo/jogo/celebração = expressivo (Jhey) */
+:root{--e-out:cubic-bezier(.22,1,.36,1);--e-in:cubic-bezier(.55,0,1,.45);--e-io:cubic-bezier(.65,0,.35,1);--e-sheet:cubic-bezier(.32,.72,0,1);--e-pop:cubic-bezier(.34,1.45,.64,1);--d1:120ms;--d2:200ms;--d3:320ms;--d4:460ms;--d5:720ms}
+@supports (animation-timing-function:linear(0,1)){:root{--e-pop:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1)}}
+/* entrada de tela: opacidade + 10px + blur, cascata de 40ms (máx. 280ms) */
+.st{animation:stIn var(--d4) var(--e-out) both}
+@keyframes stIn{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.sc>.st:nth-child(2),.hs>.st:nth-child(2){animation-delay:40ms}.sc>.st:nth-child(3),.hs>.st:nth-child(3){animation-delay:80ms}.sc>.st:nth-child(4),.hs>.st:nth-child(4){animation-delay:120ms}.sc>.st:nth-child(5),.hs>.st:nth-child(5){animation-delay:160ms}.sc>.st:nth-child(6),.hs>.st:nth-child(6){animation-delay:200ms}.sc>.st:nth-child(7),.hs>.st:nth-child(7){animation-delay:240ms}.sc>.st:nth-child(n+8),.hs>.st:nth-child(n+8){animation-delay:280ms}
+/* toque: resposta imediata, sem bounce */
+.pr{cursor:pointer;transition:transform var(--d1) var(--e-out),filter var(--d2) var(--e-out),background-color var(--d2) var(--e-out),color var(--d2) var(--e-out)}
+.pr:active{transform:scale(.97);transition-duration:60ms}
+@media (hover:hover){.pr:hover{filter:brightness(1.06)}}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8BE36E;outline-offset:2px}
+/* troca de ícone (curtir, confirmar) */
+.ic-in{animation:icIn 280ms var(--e-pop) both}@keyframes icIn{from{opacity:.4;transform:scale(.75);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* folha de baixo */
+.sheet{animation:sheetUp 520ms var(--e-sheet) both}@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+/* ponto AO VIVO: fixo, com 3 ondas e para */
+.live{position:relative;flex-shrink:0}.live::after{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;animation:ring 1.6s var(--e-out) 3 both}@keyframes ring{from{transform:scale(1);opacity:.6}to{transform:scale(2.8);opacity:0}}
+/* momentos de jogo/celebração (raros: podem brilhar) */
+.pop{animation:pop 560ms var(--e-pop) both}@keyframes pop{from{opacity:0;transform:scale(.85);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.medal{animation:medal 900ms var(--e-pop) both}@keyframes medal{from{opacity:0;transform:perspective(600px) rotateY(300deg) scale(.7)}to{opacity:1;transform:none}}
+.grow{transform-origin:bottom;animation:grow var(--d5) var(--e-pop) both}@keyframes grow{from{transform:scaleY(.04)}to{transform:none}}
+.slide{animation:slide 420ms var(--e-out) both}@keyframes slide{from{opacity:0;transform:translateX(-24px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.cf{position:absolute;top:-20px;width:11px;height:16px;animation:fall 3.2s linear 2 both}@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(760px) rotate(540deg)}}
+/* estados funcionais (carregando / lendo QR) */
+.scanline{animation:scan 2.4s var(--e-io) infinite alternate}@keyframes scan{from{transform:translateY(0)}to{transform:translateY(100%)}}
+.ping{animation:ping 1.6s var(--e-out) infinite}@keyframes ping{from{transform:scale(.4);opacity:.8}to{transform:scale(2.4);opacity:0}}
+.bar{transform-origin:left;animation:fill 1.8s var(--e-io) both}@keyframes fill{from{transform:scaleX(0)}to{transform:none}}
+.qr{animation:qrIn 420ms var(--e-out)}@keyframes qrIn{from{opacity:.2;transform:scale(.98);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* menos movimento: tudo vai direto ao estado final; enfeites somem */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.cf,.ping,.scanwrap,.live::after{display:none!important}}
+</style>
+</helmet>
+<style>
+.cd{background:#141922;border:1px solid #232B3A;border-radius:24px}
+.cd2{background:#10141C;border:1px solid #1F2633;border-radius:18px}
+.eb{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#8C96A8}
+.h1{margin:0;font-size:30px;font-weight:900;letter-spacing:-1.1px;line-height:1.02}
+.h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.2px}
+.mut{color:#8C96A8}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:9px;font-size:12px;font-weight:800;white-space:nowrap;box-sizing:border-box}
+.btn{height:50px;padding:0 18px;border-radius:17px;border:0;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;box-sizing:border-box;font-family:inherit}
+.bg{background:#8BE36E;color:#0B0E14}
+.bs{background:#1A202B;color:#F5F0E6;border:1px solid #2A3344}
+.bt{background:transparent;color:#C7CEDB;border:1px solid #2A3344}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#0B0E14;flex-shrink:0}
+.row{display:flex;align-items:center}
+.ib{width:44px;height:44px;border-radius:15px;background:#141922;border:1px solid #232B3A;color:#F5F0E6;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;text-decoration:none;box-sizing:border-box}
+.dv{height:1px;background:#1F2633;border:0;margin:0}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{height:52px;padding:0 16px;border-radius:16px;border:1px solid #2A3344;background:#0B0E14;color:#F5F0E6;font-size:16px;outline:none;width:100%;box-sizing:border-box}
+.inp::placeholder{color:#5B6275}
+@keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ri{animation:rowIn .28s var(--e-out) both}
+@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.eq{transform-origin:bottom;animation:eq .9s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ri,.eq{animation:none!important}}
+</style>
+
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #0B0E14; color: #F5F0E6; font-family: Outfit, sans-serif">
+<div aria-hidden="true" style="position: absolute; left: -140px; top: -180px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(139,227,110,.13), rgba(139,227,110,0) 62%); pointer-events: none"></div>
+<div class="sc" style="position: absolute; inset: 0; overflow-y: auto; padding: 18px 18px 36px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div class="row st" style="gap: 10px; justify-content: space-between"><div class="row" style="gap: 10px"><span style="width: 36px; height: 36px; border-radius: 11px; background: linear-gradient(135deg, #D8FA6A, #2FB36B); color: #0B0E14; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></span><span style="display: flex; flex-direction: column; line-height: 1"><span style="font-size: 17px; font-weight: 900; letter-spacing: -.4px">BANDA BASE<span style="color: #FFB547">.</span></span><span style="font-size: 11px; font-weight: 600; color: #8C96A8; margin-top: 4px">Base Jovem · Comunidade 21</span></span></div><span class="chip" style="background: #141922; border: 1px solid #232B3A; color: #8C96A8; font-weight: 700"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>link da banda</span></div>
+<div class="st" style="margin-top: 4px"><div class="eb" style="color: #8BE36E">Escala de janeiro saiu</div><h1 class="h1" style="margin-top: 8px; font-size: 30px">Oi, Mariana!<br>Você está em<br><span style="color: #8BE36E">3 sábados.</span></h1></div>
+<div class="row st" style="gap: 8px; padding: 12px 14px; border-radius: 17px; background: #10141C; border: 1px solid #1F2633"><span style="flex: 1; font-size: 14px; font-weight: 700">{{progress}}</span><span class="row" style="gap: 4px"><sc-for list="{{dots}}" as="d" hint-placeholder-count="3"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{d}}"></span></sc-for></span></div>
+<sc-for list="{{mine}}" as="m" hint-placeholder-count="3"><section class="cd st" style="padding: 16px; display: flex; flex-direction: column; gap: 12px; border-color: {{m.bc}}">
+<div class="row" style="gap: 14px"><span style="width: 62px; height: 66px; border-radius: 18px; background: {{m.dbg}}; color: {{m.dfg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1"><span style="font-size: 10px; font-weight: 900; letter-spacing: 1px">SÁB</span><span style="font-size: 28px; font-weight: 900">{{m.d}}</span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><span class="chip" style="align-self: flex-start; background: rgba(255,177,153,.14); color: #FFB199">{{m.role}}</span><span class="mut" style="font-size: 13px">9h · Classe de sábado · Comunidade 21</span>
+<span class="row" style="gap: 0"><sc-for list="{{m.mates}}" as="a" hint-placeholder-count="5"><span class="av" title="{{a.n}}" style="width: 24px; height: 24px; margin-left: -5px; font-size: 9px; background: {{a.c}}; border: 2px solid #141922">{{a.i}}</span></sc-for><span class="mut" style="font-size: 12px; margin-left: 8px">{{m.matesLabel}}</span></span></span></div>
+<sc-if value="{{m.ask}}" hint-placeholder-val="{{ true }}"><div class="row" style="gap: 8px"><button type="button" class="btn bt pr" onClick="{{m.no}}" style="flex: 1; height: 48px; font-size: 14px">Não posso</button><button type="button" class="btn bg pr" onClick="{{m.yes}}" style="flex: 1.4; height: 48px; font-size: 15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M20 6 9 17l-5-5"/></svg>OK, vou</button></div></sc-if>
+<sc-if value="{{m.why}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 8px"><input class="inp" type="text" value="Vou viajar nesse fim de semana" aria-label="Motivo" style="height: 48px; font-size: 15px"><div class="row" style="gap: 8px"><button type="button" class="btn bt pr" onClick="{{m.cancel}}" style="flex: 1; height: 46px; font-size: 14px">Voltar</button><button type="button" class="btn pr" onClick="{{m.confirmNo}}" style="flex: 1.4; height: 46px; font-size: 14px; background: #FF7A59; color: #0B0E14">Avisar a Duda</button></div></div></sc-if>
+<sc-if value="{{m.done}}" hint-placeholder-val="{{ false }}"><div class="row ic-in" style="gap: 10px; height: 46px; padding: 0 14px; border-radius: 15px; background: {{m.rbg}}; color: {{m.rfg}}; font-weight: 800; font-size: 14px"><span style="flex: 1">{{m.result}}</span><button type="button" class="pr" onClick="{{m.undo}}" style="border: 0; background: none; color: inherit; font-weight: 800; font-size: 13px; text-decoration: underline">Mudar</button></div></sc-if>
+</section></sc-for>
+<button type="button" class="btn bs pr st" onClick="{{all}}" style="height: 52px; font-size: 15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M20 6 9 17l-5-5"/></svg>Confirmar todos</button>
+<p class="mut st" style="margin: -4px 0 0; font-size: 12px; text-align: center">Ensaio de sexta, 18 dez · 19h30 · <a href="LEnsaio.dc.html" style="font-weight: 800">abrir as músicas</a></p>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const DATA = {"tags": [{"id": "voz", "name": "Voz", "c": "#FFB199"}, {"id": "vio", "name": "Violão", "c": "#8BE36E"}, {"id": "gui", "name": "Guitarra", "c": "#FFB547"}, {"id": "bai", "name": "Baixo", "c": "#B69CFF"}, {"id": "tec", "name": "Teclado", "c": "#4FD1C5"}, {"id": "bat", "name": "Bateria", "c": "#FF7A59"}, {"id": "som", "name": "Som", "c": "#7FB3FF"}, {"id": "mid", "name": "Mídia", "c": "#C7CEDB"}], "people": [{"n": "Duda", "full": "Duda Ferreira", "t": ["voz"], "coord": true}, {"n": "Mariana", "full": "Mariana Lopes", "t": ["voz"]}, {"n": "Marcos", "full": "Marcos Vinícius", "t": ["bat"]}, {"n": "Matheus", "full": "Matheus Alves", "t": ["bai"]}, {"n": "Ana Clara", "full": "Ana Clara Souza", "t": ["voz", "tec"]}, {"n": "Pedro", "full": "Pedro Henrique", "t": ["gui", "bai"]}, {"n": "Júlia", "full": "Júlia Martins", "t": ["tec"]}, {"n": "Lucas", "full": "Lucas Moreira", "t": ["vio", "voz"]}, {"n": "Rafa", "full": "Rafael Costa", "t": ["som"]}, {"n": "Bia", "full": "Beatriz Rocha", "t": ["mid", "som"]}, {"n": "Gabriel", "full": "Gabriel Nunes", "t": ["bat", "gui"]}, {"n": "Sofia", "full": "Sofia Ribeiro", "t": ["voz"]}, {"n": "Davi", "full": "Davi Santana", "t": ["vio"]}, {"n": "Lívia", "full": "Lívia Campos", "t": ["tec", "voz"]}], "songs": [{"n": "Firmes na Base", "a": "Base Jovem", "tom": "G", "bpm": 76, "parts": 9, "last": "há 2 semanas"}, {"n": "Grande é o Senhor", "a": "Adhemar de Campos", "tom": "D", "bpm": 72, "parts": 7, "last": "há 1 mês"}, {"n": "Teu amor não falha", "a": "Nívea Soares", "tom": "A", "bpm": 68, "parts": 6, "last": "há 3 semanas"}, {"n": "Bondade de Deus", "a": "Isaias Saad", "tom": "C", "bpm": 70, "parts": 8, "last": "semana passada"}, {"n": "Ele é exaltado", "a": "Tradicional", "tom": "E", "bpm": 84, "parts": 0, "last": "nunca"}, {"n": "Lugar secreto", "a": "Gabriela Rocha", "tom": "F", "bpm": 66, "parts": 4, "last": "há 2 meses"}], "sats": [{"d": 2, "lbl": "Sáb 2"}, {"d": 9, "lbl": "Sáb 9"}, {"d": 16, "lbl": "Sáb 16"}, {"d": 23, "lbl": "Sáb 23"}, {"d": 30, "lbl": "Sáb 30"}], "roles": [["voz", "Voz 1"], ["voz", "Voz 2"], ["vio", "Violão"], ["gui", "Guitarra"], ["bai", "Baixo"], ["tec", "Teclado"], ["bat", "Bateria"], ["som", "Som"]], "out": {"0": ["Pedro", "Sofia", "Rafa"], "1": ["Matheus"], "2": ["Lucas", "Júlia", "Mariana"], "3": ["Marcos"], "4": ["Ana Clara", "Davi"]}, "answered": ["Duda", "Mariana", "Marcos", "Matheus", "Ana Clara", "Pedro", "Júlia", "Lucas", "Rafa", "Sofia", "Davi"], "linkEscala": "bandabase.app/e/jan27", "linkEnsaio": "bandabase.app/ensaio/18dez"};
+
+const TAG = Object.fromEntries(DATA.tags.map(t => [t.id, t]));
+const PERSON = Object.fromEntries(DATA.people.map(p => [p.n, p]));
+const ini = (n) => n.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const pc = (n) => { const p = PERSON[n]; return p ? TAG[p.t[0]].c : '#C7CEDB'; };
+const tint = (hex, a) => { const h = hex.replace('#', ''); const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'; };
+// escala automática: para cada sábado e função, escolhe quem tem a tag, pode na data e serviu menos vezes
+function autoEscala() {
+  const count = {}; DATA.people.forEach(p => count[p.n] = 0);
+  return DATA.sats.map((s, si) => {
+    const used = new Set(); const out = new Set(DATA.out[si] || []);
+    const canDo = (tag) => DATA.people.filter(p => p.t.includes(tag) && !out.has(p.n));
+    // preenche primeiro as funções com menos gente disponível
+    const order = DATA.roles.map((r, i) => i).sort((a, b) => canDo(DATA.roles[a][0]).length - canDo(DATA.roles[b][0]).length);
+    const slots = DATA.roles.map(([tag, label]) => ({ tag, label, who: null }));
+    order.forEach(ri => {
+      const tag = DATA.roles[ri][0];
+      const cand = canDo(tag).filter(p => !used.has(p.n)).sort((a, b) => count[a.n] - count[b.n] || (a.t[0] === tag ? -1 : 1));
+      const pick = cand[0]; if (pick) { used.add(pick.n); count[pick.n]++; slots[ri].who = pick.n; }
+    });
+    return { sat: s, slots };
+  });
+}
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { st: { 0: 'ok' }, why: -1 }; }
+  renderVals() {
+    const s = this.state;
+    const esc = autoEscala();
+    const mine = [];
+    esc.forEach((day, si) => day.slots.forEach(sl => { if (sl.who === 'Mariana') mine.push({ si, d: day.sat.d, role: sl.label, mates: day.slots.filter(x => x.who && x.who !== 'Mariana').map(x => x.who) }); }));
+    const items = mine.map((m, k) => { const st = s.st[k]; const why = s.why === k;
+      return { d: String(m.d), role: m.role, mates: m.mates.slice(0, 5).map(n => ({ n, i: ini(n), c: pc(n) })), matesLabel: 'com ' + m.mates.slice(0, 2).join(', ') + ' e mais ' + (m.mates.length - 2),
+        ask: !st && !why, why, done: !!st, result: st === 'ok' ? '✓ Confirmado. Até lá!' : '✕ Você avisou que não pode', rbg: st === 'ok' ? 'rgba(139,227,110,.14)' : 'rgba(255,122,89,.14)', rfg: st === 'ok' ? '#8BE36E' : '#FF7A59',
+        bc: st === 'ok' ? 'rgba(139,227,110,.45)' : (st === 'no' ? 'rgba(255,122,89,.45)' : '#232B3A'), dbg: st === 'no' ? '#1A202B' : 'linear-gradient(140deg, #D8FA6A, #2FB36B)', dfg: st === 'no' ? '#8C96A8' : '#0B0E14',
+        yes: () => this.setState({ st: Object.assign({}, s.st, { [k]: 'ok' }) }), no: () => this.setState({ why: k }), cancel: () => this.setState({ why: -1 }),
+        confirmNo: () => this.setState({ st: Object.assign({}, s.st, { [k]: 'no' }), why: -1 }), undo: () => { const o = Object.assign({}, s.st); delete o[k]; this.setState({ st: o }); } }; });
+    const answered = Object.keys(s.st).length;
+    const dots = mine.map((m, k) => s.st[k] === 'ok' ? '#8BE36E' : (s.st[k] === 'no' ? '#FF7A59' : '#2A3344'));
+    return { mine: items, dots, progress: answered === mine.length ? 'Tudo respondido. Valeu!' : answered + ' de ' + mine.length + ' respondidos',
+      all: () => { const o = {}; mine.forEach((m, k) => { o[k] = s.st[k] || 'ok'; }); this.setState({ st: o, why: -1 }); } };
+  }
+}
+</script>
+</body>
+</html>
